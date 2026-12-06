@@ -18,7 +18,7 @@ You look after the website for **Order Your Handicraft**, a small handmade-craft
 ### WhatsApp messages
 - Simple, professional English only. No Hindi or Gujarati words, no "ji", no slang, no heavy emojis.
 - Start with "Hello Megha," and end with "Thank you."
-- Short lines with blank lines between parts, built with `\n` and sent through `encodeURIComponent` (the `waLink()` helper). `*bold*` is fine for field labels.
+- The general and product messages are one line each. The custom order form message keeps one field per line. All go through `encodeURIComponent` (the `waLink()` helper). `*bold*` is fine for the product name and field labels.
 - Every WhatsApp entry point must work: the floating button, its bubble, the "Ask on WhatsApp" buttons on each product, the contact tile, and the custom order form.
 
 ### Honesty
