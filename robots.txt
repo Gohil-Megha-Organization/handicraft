@@ -26,4 +26,4 @@ Allow: /
 User-agent: Applebot-Extended
 Allow: /
 
-Sitemap: https://your-domain.com/sitemap.xml
+Sitemap: https://handicraft-nine.vercel.app/sitemap.xml
