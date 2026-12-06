@@ -105,26 +105,21 @@ const revealIO = new IntersectionObserver(
 );
 document.querySelectorAll(".reveal").forEach((el) => revealIO.observe(el));
 
-/* ---------- collections carousel: dots + active card ---------- */
-const carousel = document.getElementById("carousel");
-const cards = [...carousel.querySelectorAll(".card")];
-const dotsWrap = document.getElementById("carouselDots");
-const dotBtns = cards.map((card, i) => {
-  const b = document.createElement("button");
-  b.setAttribute("aria-label", `Show item ${i + 1}`);
-  b.tabIndex = -1;
-  b.addEventListener("click", () => card.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", inline: "start", block: "nearest" }));
-  dotsWrap.appendChild(b);
-  return b;
-});
-function updateDots() {
-  const step = cards[1] ? cards[1].offsetLeft - cards[0].offsetLeft : 1;
-  const atEnd = carousel.scrollLeft + carousel.clientWidth >= carousel.scrollWidth - 4;
-  const i = atEnd ? cards.length - 1 : Math.round(carousel.scrollLeft / step);
-  dotBtns.forEach((d, j) => d.classList.toggle("active", i === j));
-}
-carousel.addEventListener("scroll", () => requestAnimationFrame(updateDots), { passive: true });
-updateDots();
+/* ---------- gallery: tap a photo to see it bigger ---------- */
+const lightbox = document.getElementById("lightbox");
+const lightboxImg = document.getElementById("lightboxImg");
+const lightboxCaption = document.getElementById("lightboxCaption");
+document.querySelectorAll(".g-item").forEach((item) =>
+  item.addEventListener("click", () => {
+    const img = item.querySelector("img");
+    lightboxImg.src = img.currentSrc || img.src;
+    lightboxImg.alt = img.alt;
+    lightboxCaption.textContent = img.alt;
+    lightbox.showModal();
+  })
+);
+document.getElementById("lightboxClose").addEventListener("click", () => lightbox.close());
+lightbox.addEventListener("click", (e) => { if (e.target === lightbox) lightbox.close(); });
 
 /* ---------- hide the floating button where it would cover a form or its own buttons ---------- */
 const waWrap = document.querySelector(".wa-wrap");

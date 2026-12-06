@@ -23,7 +23,7 @@ You look after the website for **Order Your Handicraft**, a small handmade-craft
 
 ### Honesty
 - Never invent reviews, ratings, customer counts, awards, prices, delivery promises or years in business. Link to her Google profile for reviews instead.
-- Her real products are: **dream catchers, keychains, mobile cover decoration, tassel wall hangings / home décor, and customised gifts**. She does **not** make mandala art, Lippan art or name plates. Don't add products that aren't on this list without the user confirming.
+- Her real products, in this order on the site: **dream catchers, keychains, torans & wall hangings, Lippan art chakla, glass art, mobile cover decoration, goggles decoration, photo embroidery, saree latkans, customised gifts**. She does **not** make mandala art or name plates. Don't add or reorder products without the user confirming.
 - Real photos live in `assets/photos/` (from her own Google Business listing). Use her real photos over drawings wherever one exists, with descriptive `alt` text. Never use stock photos presented as her work.
 - No AI, "generated" or tool wording anywhere on the site or in code comments.
 
