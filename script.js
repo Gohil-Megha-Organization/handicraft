@@ -10,7 +10,7 @@ const INSTAGRAM_URL = ""; // paste the Instagram profile link here, e.g. "https:
 const waLink = (text) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
 
 const GENERAL_MESSAGE =
-  "Hello Megha, I am interested in your handmade products. Could you please share the available designs and prices? Thank you.";
+  "Hello Megha, I came across your handicrafts and would love to see more designs. Thank you.";
 
 const itemMessage = (item) =>
   `Hello Megha, I am interested in your *${item}*. Could you please share the designs, prices and time needed? Thank you.`;
