@@ -65,10 +65,21 @@ onScroll();
 
 const burger = document.getElementById("burger");
 const navLinks = document.getElementById("navLinks");
+let lockedY = 0;
 function setMenu(open) {
+  if (open === navLinks.classList.contains("open")) return;
   burger.classList.toggle("open", open);
   navLinks.classList.toggle("open", open);
+  // freeze the page behind the menu so it can't scroll, then put it back exactly where it was
+  if (open) {
+    lockedY = window.scrollY;
+    document.body.style.top = `-${lockedY}px`;
+  } else {
+    document.body.style.top = "";
+  }
+  document.documentElement.classList.toggle("menu-open", open);
   document.body.classList.toggle("menu-open", open);
+  if (!open) window.scrollTo({ top: lockedY, behavior: "instant" });
   burger.setAttribute("aria-expanded", open);
   burger.setAttribute("aria-label", open ? "Close menu" : "Open menu");
 }

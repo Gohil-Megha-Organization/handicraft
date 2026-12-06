@@ -33,7 +33,8 @@ body {
   font-family: var(--sans); color: var(--ink); background: var(--white);
   line-height: 1.6; font-size: 1rem; overflow-x: clip; -webkit-tap-highlight-color: transparent;
 }
-body.menu-open { overflow: hidden; }
+html.menu-open, body.menu-open { overflow: hidden; overscroll-behavior: none; }
+body.menu-open { position: fixed; left: 0; right: 0; width: 100%; }
 img { display: block; max-width: 100%; height: auto; }
 svg { display: block; }
 a { color: inherit; }
@@ -83,7 +84,10 @@ h3 { font-size: 1.2rem; font-weight: 600; }
   padding-top: env(safe-area-inset-top); height: calc(64px + env(safe-area-inset-top));
   transition: background .3s, box-shadow .3s;
 }
-.nav.scrolled { background: rgba(255,255,255,.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 6px 20px -16px rgba(123,47,59,.5); }
+/* the frosted bar lives on a pseudo-element: a backdrop-filter on .nav itself would trap the fixed full-screen menu inside the bar */
+.nav::before { content: ""; position: absolute; inset: 0; z-index: -1; transition: background .3s, box-shadow .3s; }
+.nav.scrolled::before { background: rgba(255,255,255,.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 6px 20px -16px rgba(123,47,59,.5); }
+body.menu-open .nav::before { background: none; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; }
 .brand { display: flex; align-items: center; gap: .6rem; min-height: 44px; text-decoration: none; position: relative; z-index: 2; min-width: 0; }
 .brand-mark { width: 40px; height: 40px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--blush); box-shadow: inset 0 0 0 1.5px var(--pink); }
 .brand-mark svg { transform: rotate(-20deg); }
@@ -101,6 +105,7 @@ h3 { font-size: 1.2rem; font-weight: 600; }
   position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: .2rem;
   padding: 6rem 2rem 2rem;
   background: radial-gradient(circle at 100% 0, var(--pink) 0, transparent 45%), radial-gradient(circle at 0 100%, #d8f0f1 0, transparent 40%), var(--white);
+  overflow-y: auto; overscroll-behavior: contain;
   clip-path: circle(0 at calc(100% - 43px) 32px); visibility: hidden;
   transition: clip-path .55s cubic-bezier(.7,0,.2,1), visibility 0s .55s;
 }
@@ -326,6 +331,7 @@ h3 { font-size: 1.2rem; font-weight: 600; }
 .wa-wrap > * { pointer-events: auto; }
 .wa-wrap { transition: opacity .3s, transform .3s; }
 .wa-wrap.away { opacity: 0; transform: translateY(16px) scale(.9); }
+body.menu-open .wa-wrap { opacity: 0; visibility: hidden; pointer-events: none; }
 .wa-wrap.away > * { pointer-events: none; }
 .wa-float {
   width: var(--wa-size); height: var(--wa-size); flex: none; border-radius: 50%; background: var(--wa);
