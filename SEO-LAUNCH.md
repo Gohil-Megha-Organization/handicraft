@@ -8,7 +8,7 @@
 
 ## 2. Check the link preview
 - [ ] Paste the live link into https://developers.facebook.com/tools/debug/ and press "Scrape Again". WhatsApp and Instagram use the same preview.
-- [ ] Send the link to yourself on WhatsApp. It should show the maroon "Order Your Handicraft" image, title and description.
+- [ ] Send the link to yourself on WhatsApp. It should show the pink "Order Your Handicraft" image, title and description.
 - [ ] Test the structured data at https://search.google.com/test/rich-results.
 
 ## 3. Google (the biggest effect on local ranking)
@@ -23,7 +23,7 @@
 - [ ] Optional free listings with the same name and phone: Justdial, IndiaMART, Apple Business Connect (for Apple Maps).
 
 ## What the site already does
-- Title, description and keywords for "handmade Lippan art and gifts in Ahmedabad".
+- Title, description and keywords for "handmade dream catchers, keychains, mobile cover decoration and gifts in Ahmedabad".
 - Link previews with a 1200×630 image (`assets/og-image.jpg`) for WhatsApp, Facebook, Instagram, LinkedIn and X.
 - Structured data for Google, Maps and AI assistants: business, founder, location and map pin, products, and FAQ.
 - A visible FAQ section, `robots.txt` that allows search and AI crawlers, `sitemap.xml`, and `llms.txt` (a plain summary for AI assistants).

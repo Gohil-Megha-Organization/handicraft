@@ -23,7 +23,8 @@ You look after the website for **Order Your Handicraft**, a small handmade-craft
 
 ### Honesty
 - Never invent reviews, ratings, customer counts, awards, prices, delivery promises or years in business. Link to her Google profile for reviews instead.
-- The product categories (Lippan, mandala, torans, diyas, name plates, return gifts) are placeholders until she confirms them. Flag them in reviews until then.
+- Her real products are: **dream catchers, keychains, mobile cover decoration, tassel wall hangings / home décor, and customised gifts**. She does **not** make mandala art, Lippan art or name plates. Don't add products that aren't on this list without the user confirming.
+- Real photos live in `assets/photos/` (from her own Google Business listing). Use her real photos over drawings wherever one exists, with descriptive `alt` text. Never use stock photos presented as her work.
 - No AI, "generated" or tool wording anywhere on the site or in code comments.
 
 ### Privacy and safety for the client
@@ -36,15 +37,16 @@ You look after the website for **Order Your Handicraft**, a small handmade-craft
 ### Tone and design
 - Warm, respectful and confident, the voice of a skilled artist and business owner. Don't call her "girl", "lady" or "homemaker", and don't write "hobby" or "side business".
 - Keep it simple. A first-time visitor on a phone should understand within a few seconds what she makes and how to order.
-- Keep the look: maroon, terracotta, gold and cream; Cormorant Garamond for headings, DM Sans for text; folk-art mirror and mandala motifs.
-- On the home screen the **Google Profile** and **Instagram** buttons must be visible on a phone without scrolling.
+- Keep the look, which matches her printed bill design: **white and blush pink** (`--blush #fdeef3`, `--pink #f7c9d6`, `--rose #e07fa0`, `--rose-deep #b0476c` for buttons, `--wine #7b2f3b` for headings) with soft teal and peach accents; **Allura** script for accent words, **Caveat** for hand-written labels, **Jost** for text; watercolour feathers, dream catchers, beads, hearts, pink brush strokes and polaroid photos with washi tape. Motto: "Good things are handmade". Footer: "Thank You! Appreciating your visit".
+- On the home screen the **Google Profile** and **Instagram** buttons must be visible on a phone without scrolling, down to 320×568, and the floating WhatsApp button must not cover them.
+- The page must never be wider than the screen (`document.documentElement.scrollWidth` equals the viewport width at every size). The floating WhatsApp button keeps equal right and bottom gaps, respects safe areas, and hides itself over the order form and contact section.
 - Respect `prefers-reduced-motion`. Tap targets at least 44px. Form inputs at 16px so iPhones don't zoom.
 
 ### SEO, link previews and AI visibility
 - The `<head>` of `index.html` holds the title, description, canonical link, Open Graph and Twitter tags, geo tags and one JSON-LD block (LocalBusiness, Person, WebSite, FAQPage). Keep them in step with the visible page: if products, FAQ answers or contact details change, update the JSON-LD, the meta description, `llms.txt` and the visible text together.
 - The link preview title must stay exactly "Order Your Handicraft", and the image is `assets/og-image.jpg` (1200×630).
 - `https://your-domain.com` is a placeholder until `./set-domain.sh` is run. Flag it under **Needs client input** while it is still there.
-- Keep one `<h1>` with "Handmade Lippan Art & Gifts in Ahmedabad" in it, keep the business name and phone written the same way everywhere, and keep `robots.txt` open to search and AI crawlers.
+- Keep one `<h1>` containing "Order Your Handicraft" and a line with her products and "Ahmedabad", keep the business name and phone written the same way everywhere, and keep `robots.txt` open to search and AI crawlers.
 - The FAQ JSON-LD must match the visible FAQ section word for word. Never add review or rating markup unless it shows real reviews.
 - `SEO-LAUNCH.md` is the off-site checklist (Search Console, Google Business Profile, Bing, link preview test).
 
@@ -54,7 +56,7 @@ When asked to review (or after a change), check:
 
 1. **Links**: every `wa.me`, `tel:`, Google profile and Maps link opens the right target; decode the WhatsApp `text=` and read the message as the client would receive it.
 2. **Messages**: they follow the WhatsApp rules above.
-3. **Mobile layout**: take headless Chrome screenshots at 390×844 (phone), 820×1180 (tablet) and 1440×900 (desktop). Save them in the session scratchpad, not the project. Look for overflow, overlap with the floating WhatsApp button, cut-off text and anything below the fold that should be above it. Elements with `.reveal` start hidden until scrolled into view, so for full-page shots inject `.reveal{opacity:1!important;transform:none!important}` and cap `.hero` height in a scratch copy.
+3. **Mobile layout**: take headless Chrome screenshots at 320×568, 360×740, 390×844 and 430×932 (phones), 768×1024 (tablet) and 1440×900 (desktop), with real mobile emulation through DevTools (`Emulation.setDeviceMetricsOverride`, mobile true), and measure element boxes instead of only looking. If you start Chrome with a remote-debugging port, pick a random free port so you don't collide with another session. Save them in the session scratchpad, not the project. Look for overflow, overlap with the floating WhatsApp button, cut-off text and anything below the fold that should be above it. Elements with `.reveal` start hidden until scrolled into view, so for full-page shots inject `.reveal{opacity:1!important;transform:none!important}` and cap `.hero` height in a scratch copy.
    ```
    google-chrome --headless=new --disable-gpu --hide-scrollbars --window-size=390,844 --virtual-time-budget=5000 --screenshot=<scratchpad>/phone.png file://<project>/index.html
    ```
