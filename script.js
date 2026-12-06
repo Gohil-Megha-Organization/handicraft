@@ -12,8 +12,6 @@ const waLink = (text) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURICompo
 const GENERAL_MESSAGE = [
   "Hello Megha,",
   "",
-  "I found Order Your Handicraft online and I am interested in your handmade products.",
-  "",
   "Could you please share:",
   "- Available designs",
   "- Prices",
