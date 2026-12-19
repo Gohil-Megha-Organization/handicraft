@@ -5,7 +5,7 @@
    No dependencies, so it runs the same on Vercel and on a laptop.
    ========================================================= */
 import {
-  esc, rich, plain, visibleProducts as visible, seoTexts, waLink,
+  esc, rich, plain, visibleProducts as visible, seoTexts, waLink, instagramUrl,
   DEFAULT_WHATSAPP, DEFAULT_SECTIONS, SECTION_FIELDS, DEFAULT_CARD,
 } from "../../admin/shared.js";
 
@@ -17,7 +17,6 @@ const LIMITS = {
 };
 
 export const IMAGE_PATH = /^assets\/(photos|uploads)\/[a-z0-9][a-z0-9/_-]*\.(webp|jpe?g|png)$/;
-const INSTAGRAM = /^https:\/\/(www\.)?instagram\.com\/[A-Za-z0-9._\-/?=&]*$/;
 const FACEBOOK = /^https:\/\/(www\.|m\.)?facebook\.com\/[A-Za-z0-9._\-/?=&]*$/;
 const VERIFY = /^[A-Za-z0-9_\-+=/.]{8,120}$/;
 // which part of a photo stays visible when it is cut to a fixed shape
@@ -163,9 +162,9 @@ function seo(input) {
 export function validateEditable(input) {
   const c = input && typeof input === "object" ? input : {};
   const links = c.links || {};
-  const instagram = text(links.instagram, 200, "The Instagram link", { required: false });
+  const instagram = instagramUrl(text(links.instagram, 200, "The Instagram link", { required: false }));
   const facebook = text(links.facebook, 200, "The Facebook link", { required: false });
-  if (instagram && !INSTAGRAM.test(instagram)) throw new ContentError("The Instagram link should start with https://instagram.com/ or https://www.instagram.com/");
+  if (instagram === null) throw new ContentError("The Instagram link does not look right. Paste the link to your Instagram profile page (not to a post), or just your name on Instagram, such as @your.page");
   if (facebook && !FACEBOOK.test(facebook)) throw new ContentError("The Facebook link should start with https://facebook.com/ or https://www.facebook.com/");
 
   const hero = list(c.hero, 2, "Banner photos");

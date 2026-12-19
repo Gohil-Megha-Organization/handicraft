@@ -11,7 +11,7 @@ Tip: after signing in, add the page to your home screen (Chrome: ⋮ → "Add to
 
 | Tab | What you can change |
 |---|---|
-| **Banner** | The hand-written line, the line under your name, the words on the pink strip, and the two photos at the top |
+| **Banner** | The hand-written line, the line under your name, the words on the pink strip, your Instagram page for the Instagram button, and the two photos at the top |
 | **Collections** | The section titles, and your products: photo, name, description; hide, add or reorder them |
 | **Gallery** | The section titles, and your gallery photos with a short description for each |
 | **Meet the artist** | The section titles, your photo, your paragraphs, the three highlights and a short bio for Google |
@@ -27,6 +27,13 @@ Tip: after signing in, add the page to your home screen (Chrome: ⋮ → "Add to
 3. Under each photo, write a short description, for example *"Pink and white dream catcher with pearls and feathers"*. This helps Google show your work to people who are searching.
 4. Use ↑ and ↓ to change the order. New photos go to the top.
 5. Tap **Publish**.
+
+## Your Instagram button
+1. In the Instagram app, open your profile, tap **Share profile** → **Copy link**.
+2. Open **Banner**, and paste it into **Your Instagram page**. Typing your Instagram name, such as `@your.page`, also works.
+3. A green line shows where the button will go. Tap **Test the link** to check it opens your page, then tap **Publish**.
+
+Until you add your page, the button says "Instagram page coming soon".
 
 ## Make words stand out
 Put stars around words, like you do in WhatsApp:

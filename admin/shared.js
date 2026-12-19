@@ -132,3 +132,27 @@ export function orderMessage(m, f) {
   lines.push(m.orderThanks);
   return lines.join("\n");
 }
+
+/* ---------- Instagram ---------- */
+// first parts of Instagram links that are not a profile page
+const NOT_PROFILE = /^(p|reel|reels|tv|stories|explore|accounts|direct|share)$/i;
+/** Turns whatever is pasted (a link from the Instagram app, "instagram.com/name", "@name" or "name")
+    into a clean link to the profile page: https://www.instagram.com/name/
+    Returns "" for nothing, or null if it is not a link to an Instagram profile. */
+export function instagramUrl(input) {
+  const s = String(input ?? "").trim();
+  if (!s) return "";
+  let name;
+  const link = s.match(/^(?:https?:\/\/)?(?:www\.|m\.)?instagram\.com\/([^?#]*)/i);
+  if (link) {
+    const parts = link[1].split("/").filter(Boolean);
+    if (parts.length !== 1 || NOT_PROFILE.test(parts[0])) return null;
+    name = parts[0];
+  } else {
+    const handle = s.match(/^@?([A-Za-z0-9._]+)$/);
+    if (!handle || /\.(com|in|net|org)$/i.test(handle[1])) return null;
+    name = handle[1];
+  }
+  if (!/^[A-Za-z0-9._]{1,30}$/.test(name) || /^\.|\.$|\.\./.test(name)) return null;
+  return `https://www.instagram.com/${name}/`;
+}

@@ -4,7 +4,7 @@ Megha can change the website from her phone at **https://handicraft-nine.vercel.
 
 | Tab | What she can change |
 |---|---|
-| Banner | Hand-written line, the line under her name (part of the `<h1>`), the pink-strip words, the scroll text, both banner photos with captions, descriptions and focus |
+| Banner | Hand-written line, the line under her name (part of the `<h1>`), the pink-strip words, the scroll text, the Instagram link for the banner button (also in Contact; pasted app links and `@names` are turned into `https://www.instagram.com/name/` by `instagramUrl()` in `admin/shared.js`, and post links are refused), both banner photos with captions, descriptions and focus |
 | Collections | Section titles and menu name; products (photo, name, description, order-form name, photo focus, hide, add, reorder) |
 | Gallery | Section titles and menu name; gallery photos and descriptions |
 | Meet the artist | Section titles, signature, photo, paragraphs, the three highlights, the bio and skills used in the structured data |

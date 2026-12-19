@@ -206,3 +206,21 @@ test("steps, highlights and photo focus", () => {
   assert.ok(renderIndex(index, full()).includes(`<ol class="steps">`), "four steps need no extra style");
   assert.equal(validateEditable({ ...structuredClone(content), hero: content.hero.map((x) => ({ ...x, focus: "sideways" })) }).hero[0].focus, undefined);
 });
+
+test("the banner Instagram button: pasted links and @names become a clean profile link; other links are refused", () => {
+  const check = (typed) => validateEditable({ ...structuredClone(content), links: { instagram: typed, facebook: "" } }).links.instagram;
+  const clean = "https://www.instagram.com/order.your.handicraft/";
+  assert.equal(check("@order.your.handicraft"), clean);
+  assert.equal(check("order.your.handicraft"), clean);
+  assert.equal(check("instagram.com/order.your.handicraft"), clean);
+  assert.equal(check("https://www.instagram.com/order.your.handicraft?igsh=MWx3dGZ4cnl6"), clean, "the app's tracking part is dropped");
+  assert.equal(check(""), "");
+  for (const bad of ["https://www.instagram.com/p/C1x2y3/", "https://evil.example/instagram.com/x", "javascript:alert(1)", "instagram.com", "@a..b"])
+    assert.throws(() => check(bad), /Instagram link does not look right/, bad);
+
+  const c = full();
+  c.links.instagram = check("@order.your.handicraft");
+  const html = renderIndex(index, c);
+  assert.ok(html.includes(`<a class="pbtn pbtn-insta" href="${clean}" target="_blank" rel="noopener">`));
+  assert.ok(!html.includes(`id="instaBtn"`), "no more 'coming soon' button");
+});

@@ -247,3 +247,10 @@ input:disabled, textarea:disabled { background: #faf6f7; color: var(--muted); }
 .picker-grid button { border: 0; padding: 0; background: none; cursor: pointer; display: grid; gap: .2rem; border-radius: 10px; text-align: center; }
 .picker-grid img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; }
 .picker-grid small { font-size: .68rem; color: var(--muted); }
+
+/* Instagram link */
+.insta { display: grid; gap: .5rem; justify-items: start; }
+.insta > label { width: 100%; }
+.insta-status { font-size: .88rem; color: var(--muted); }
+.insta-status.ok { color: var(--ok); font-weight: 600; }
+.insta-status.bad { color: var(--err); font-weight: 600; }

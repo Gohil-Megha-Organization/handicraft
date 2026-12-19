@@ -6,7 +6,7 @@
    ========================================================= */
 import {
   DEFAULT_WHATSAPP, DEFAULT_SECTIONS, SECTION_FIELDS, DEFAULT_CARD,
-  autoTexts, seoTexts, rich, itemMessage, orderMessage, waLink, visibleProducts,
+  autoTexts, seoTexts, rich, itemMessage, orderMessage, waLink, visibleProducts, instagramUrl,
 } from "./shared.js";
 import { W, H, drawCard, loadFonts, cardJpeg } from "./card.js";
 import { prepareUpload, toBase64, downloadPhoto, downloadZip, loadFile, loadUrl, slug } from "./photos.js";
@@ -427,6 +427,37 @@ function titleFields(key, only) {
   });
 }
 
+/* ---------- Instagram link (on the banner button, in the footer and for Google) ---------- */
+function instagramField() {
+  const l = S.content.links;
+  const status = h("p", { class: "insta-status" });
+  const test = h("a", { class: "btn small ghost", target: "_blank", rel: "noopener" }, "Test the link");
+  const show = (raw) => {
+    const url = instagramUrl(raw);
+    status.className = `insta-status ${url ? "ok" : url === null ? "bad" : ""}`;
+    status.textContent = url
+      ? `✓ The Instagram button opens ${url.replace("https://www.", "")}`
+      : url === null
+        ? "This does not look like a link to an Instagram profile. Paste the link to your profile (not to a post), or type your Instagram name, such as @your.page"
+        : "Until you add your page, the Instagram button says “Instagram page coming soon”.";
+    test.hidden = !url;
+    if (url) test.href = url;
+  };
+  const f = field("Your Instagram page", l.instagram, (v) => {
+    const url = instagramUrl(v);
+    l.instagram = url ?? v.trim(); // a clean link when it can be understood; otherwise kept as typed, so Publish can point at it
+    show(v);
+  }, { placeholder: "Paste the link, or type @your.page", max: 200, hint: "(the app's “Share profile → Copy link” works)" });
+  f.input.type = "text";
+  f.input.inputMode = "url";
+  f.input.autocapitalize = "off";
+  f.input.spellcheck = false;
+  // show the clean link once she leaves the box
+  f.input.addEventListener("blur", () => { const url = instagramUrl(f.input.value); if (url && url !== f.input.value) { f.input.value = url; show(url); } });
+  show(l.instagram);
+  return h("div", { class: "insta" }, f, status, test);
+}
+
 /* ---------- Banner ---------- */
 function photoSlot(title, get, set, { caption = true, captionHint = "", ratio, shape = "" } = {}) {
   const img = get();
@@ -471,6 +502,13 @@ function bannerView() {
       }),
       wordsField("Words on the pink strip", b.strip, (v) => (b.strip = v), { hint: "(separate with commas, up to 6)", max: 160 }),
       field("Text at the bottom of the banner", b.scrollHint, (v) => (b.scrollHint = v), { max: 30, hint: "(with an arrow pointing down)" }),
+    ),
+    box("Buttons on the banner", "The two round buttons under the pink strip. They open in a new tab, or in the Instagram app on a phone.",
+      instagramField(),
+      h("div", { class: "locked" },
+        h("p", { class: "hint" }, "🔒 The Google Profile button opens your Google Business Profile, where customers see your reviews. It is set by your website developer."),
+        h("a", { class: "btn small ghost", href: s.googleProfile, target: "_blank", rel: "noopener" }, "Test the Google button"),
+      ),
     ),
     box("Banner photos", "Two photos like polaroids. If a photo is a different shape, it is cut to fit; choose which part stays visible.",
       photoSlot("Big photo", () => c.hero[0], (v) => (c.hero[0] = v), { ratio: "4 / 3", shape: "Shown wide (4 : 3)", captionHint: "(hand-written label under the photo)" }),
@@ -681,8 +719,8 @@ function contactView() {
     h("h2", {}, "Contact"),
     h("p", { class: "intro" }, "The contact section, your social pages and the footer at the very bottom."),
     box("Titles on the website", null, ...titleFields("contact")),
-    box("Social pages", "When you add your Instagram link, the Instagram button on the banner opens your page, and it is added to the footer and to Google. Leave it empty until your page is ready.",
-      field("Instagram page", l.instagram, (v) => (l.instagram = v.trim()), { type: "url", placeholder: "https://www.instagram.com/your.page", max: 200 }),
+    box("Social pages", "Your Instagram page is used by the Instagram button on the banner, the footer and Google. Leave it empty until your page is ready.",
+      instagramField(),
       field("Facebook page", l.facebook, (v) => (l.facebook = v.trim()), { type: "url", placeholder: "https://www.facebook.com/your.page", max: 200, hint: "(optional)" }),
     ),
     box("Footer", null,
@@ -825,7 +863,7 @@ function checklist() {
   add(c.gallery.every((g) => g.alt.trim()), "Every gallery photo has a description.", "gallery");
   const drawings = visibleProducts(c).filter((p) => !p.image);
   add(!drawings.length, drawings.length ? `${drawings.length} product${drawings.length > 1 ? "s" : ""} still show${drawings.length > 1 ? "" : "s"} a drawing instead of a real photo: ${drawings.map((p) => p.name).join(", ")}.` : "Every product has a real photo.", "collections");
-  add(!!c.links.instagram, c.links.instagram ? "Your Instagram page is linked." : "Add your Instagram page when it is ready (Contact). Google uses it to connect your profiles.", "contact");
+  add(!!c.links.instagram, c.links.instagram ? "Your Instagram page is linked." : "Add your Instagram page when it is ready (Banner). The banner button then opens it, and Google uses it to connect your profiles.", "banner");
   add(c.faq.length >= 4, `${c.faq.length} questions and answers (4 or more is good).`, "faq");
   add(!!c.seo.googleVerification, c.seo.googleVerification ? "Google Search Console is connected." : "Optional: connect Google Search Console (see “Google tools” below).", "preview");
   return h("ul", { class: "checklist" }, items.map((i) => h("li", { class: i.ok ? "ok" : "todo" },
@@ -1106,7 +1144,7 @@ function problems() {
   if (c.steps.some((s) => empty(s.title) || empty(s.text))) out.push(["order", "Every step needs a title and a text."]);
   if (c.faq.some((f) => empty(f.q) || empty(f.a))) out.push(["faq", "Every question needs an answer."]);
   if (empty(c.footer.thanks)) out.push(["contact", "Please fill in the thank-you in the footer."]);
-  if (c.links.instagram && !/^https:\/\/(www\.)?instagram\.com\//.test(c.links.instagram)) out.push(["contact", "The Instagram link should start with https://www.instagram.com/"]);
+  if (c.links.instagram && !instagramUrl(c.links.instagram)) out.push(["banner", "The Instagram link does not look right. Paste the link to your Instagram profile, or type your Instagram name, such as @your.page"]);
   if (c.links.facebook && !/^https:\/\/(www\.|m\.)?facebook\.com\//.test(c.links.facebook)) out.push(["contact", "The Facebook link should start with https://www.facebook.com/"]);
   const w = c.whatsapp;
   if (["general", "item", "orderGreeting", "orderThanks", "bubble", "askButton"].some((k) => empty(w[k]))) out.push(["whatsapp", "A WhatsApp message is empty. Write it, or tap “Use the recommended text”."]);
@@ -1119,6 +1157,7 @@ function goTo(tab) {
   openTab(tab);
   // highlight empty required fields on that tab
   panel.querySelectorAll("[data-req]").forEach((el) => { if (!el.value.trim()) el.classList.add("invalid"); });
+  panel.querySelectorAll(".insta input").forEach((el) => { if (instagramUrl(el.value) === null) el.classList.add("invalid"); });
   panel.querySelector(".invalid")?.scrollIntoView({ block: "center" });
 }
 
