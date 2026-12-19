@@ -1,8 +1,8 @@
 # Website editor (/admin): setup and how it works
 
-Megha can change the website from her phone at **https://handicraft-nine.vercel.app/admin**. The editor's tabs follow the website from top to bottom:
+Megha can change the website from her phone at **https://handicraft-nine.vercel.app/admin**. The editor's sections follow the website from top to bottom:
 
-| Tab | What she can change |
+| Section | What she can change |
 |---|---|
 | Banner | Hand-written line, the line under her name (part of the `<h1>`), the pink-strip words, the scroll text, the Instagram link for the banner button (also in Contact; pasted app links and `@names` are turned into `https://www.instagram.com/name/` by `instagramUrl()` in `admin/shared.js`, and post links are refused), both banner photos with captions, descriptions and focus |
 | Collections | Section titles and menu name; products (photo, name, description, order-form name, photo focus, hide, add, reorder) |
@@ -14,7 +14,15 @@ Megha can change the website from her phone at **https://handicraft-nine.vercel.
 | WhatsApp messages | The general, product and custom-order messages, the pop-up and the product button text |
 | Link preview & Google | The link preview picture (made in the browser, 1200 × 630 JPG), its title, description and alt text, the Google title, description, business description and keywords, and Search Console / Bing verification codes |
 
-Every photo has a **Download** button (saved as JPG), and the Gallery tab can download every website photo as one ZIP.
+Every photo has a **Download** button (saved as JPG), and the Gallery section can download every website photo as one ZIP.
+
+### Built for her phone
+- **Section list:** on a phone (below 900 px) the editor opens on a list of the sections. Opening one adds a history step, so the phone's Back button and "‹ All sections" both return to the list. On a computer the list stays on the left as a sidebar.
+- **Tap to open:** products, questions, WhatsApp messages, section titles and other rarely changed parts are `<details>` rows. Their open state survives redraws. When Publish finds a problem it opens the row that holds the red box.
+- **"Changed" labels:** each section in the list is compared with the published content (`TAB_KEYS` in `admin/admin.js`).
+- **Kept changes:** unpublished changes are kept in the browser's `localStorage` (`oyh-editor-draft`), with the list of photos uploaded but not yet published. They come back after a reload only if the published content is still the same version. Otherwise they are dropped and she is told. Publish, Undo and Sign out clear them.
+- **Keyboard:** the publish bar slides away while the on-screen keyboard is open (detected with `visualViewport`). Pull-to-refresh is turned off in the editor.
+- **Home screen app:** `admin/manifest.webmanifest` (scope `/admin/`) lets her add the editor to her home screen as "Editor". The sign-in page has a Show button for the password.
 
 She cannot change the business name, her name, the phone number, the website address, the city, the map links or the design. Those stay with the developer in the `site` block of `content/site.json`, so they always match the Google Business Profile.
 

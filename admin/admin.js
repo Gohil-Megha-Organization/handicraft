@@ -2,11 +2,12 @@
    Website editor for Order Your Handicraft
    Megha signs in with a password, changes photos and text, and presses Publish.
    Publishing saves one new version of the website; it is live about a minute later.
-   The tabs follow the website from top to bottom.
+   The sections follow the website from top to bottom. On a phone she sees the list of sections first,
+   opens one, and goes back with the phone's Back button or "‹ All sections".
    ========================================================= */
 import {
   DEFAULT_WHATSAPP, DEFAULT_SECTIONS, SECTION_FIELDS, DEFAULT_CARD,
-  autoTexts, seoTexts, rich, itemMessage, orderMessage, waLink, visibleProducts, instagramUrl,
+  autoTexts, seoTexts, rich, plain, itemMessage, orderMessage, waLink, visibleProducts, instagramUrl,
 } from "./shared.js";
 import { W, H, drawCard, loadFonts, cardJpeg } from "./card.js";
 import { prepareUpload, toBase64, downloadPhoto, downloadZip, loadFile, loadUrl, slug } from "./photos.js";
@@ -27,7 +28,10 @@ const S = {
   uploads: [],     // photos uploaded since the last publish: { path, sha }
   pending: 0,      // photos still uploading
   storage: "github",
-  tab: "banner",
+  tab: "banner",   // the section being edited
+  home: true,      // on a phone: showing the list of sections
+  open: new Set(), // folds she opened, so they stay open when the page is redrawn
+  base: null,      // the published content, to mark sections with changes
   busy: false,
   designer: null,  // the link preview being made, while its panel is open
 };
@@ -90,25 +94,37 @@ function lockLogin(seconds) {
   const time = until.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
   $("#loginError").textContent = `Too many wrong passwords. For safety, sign-in is locked for now. Please try again after ${time}.`;
   form.password.disabled = true;
-  form.querySelector("button").disabled = true;
+  form.querySelector("button[type=submit]").disabled = true;
   clearTimeout(lockTimer);
   lockTimer = setTimeout(() => {
     lockTimer = null;
     form.password.disabled = false;
-    form.querySelector("button").disabled = false;
+    form.querySelector("button[type=submit]").disabled = false;
     $("#loginError").textContent = "You can try again now.";
     form.password.focus();
   }, seconds * 1000 + 500);
 }
 
+// "Show" lets her check the password she typed on a small keyboard
+$("#pwToggle").addEventListener("click", (e) => {
+  const input = $("#loginForm").password;
+  const show = input.type === "password";
+  input.type = show ? "text" : "password";
+  e.currentTarget.textContent = show ? "Hide" : "Show";
+  e.currentTarget.setAttribute("aria-pressed", String(show));
+  input.focus();
+});
+
 $("#loginForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const btn = e.target.querySelector("button");
+  const btn = e.target.querySelector("button[type=submit]");
   btn.disabled = true;
   $("#loginError").textContent = "";
   try {
     await api("login", { method: "POST", body: { password: e.target.password.value } });
     e.target.reset();
+    e.target.password.type = "password";
+    $("#pwToggle").textContent = "Show";
     await loadContent();
   } catch (err) {
     if (err.status === 429 && err.data?.retryAfter) {
@@ -123,12 +139,13 @@ $("#loginForm").addEventListener("submit", async (e) => {
   }
 });
 
-$("#signOut").addEventListener("click", async () => {
+async function signOut() {
   if (isDirty() && !confirm("You have changes that are not published yet. Sign out and lose them?")) return;
   await api("login", { method: "DELETE" }).catch(() => {});
+  dropDraft();
   S.content = null;
   showLogin();
-});
+}
 
 /* ---------- loading and state ---------- */
 const editable = () => Object.fromEntries(EDITABLE.map((k) => [k, S.content[k]]));
@@ -153,66 +170,190 @@ function withDefaults(c) {
   return c;
 }
 
-async function loadContent() {
+/* Unpublished changes are kept on this phone, so a refresh, a phone call or a closed tab does not lose them.
+   Photos she uploaded are already stored online until she publishes; only their list is kept here. */
+const DRAFT_KEY = "oyh-editor-draft";
+let draftTimer = null;
+function writeDraft() {
+  draftTimer = null;
+  try {
+    if (!S.content || !isDirty()) localStorage.removeItem(DRAFT_KEY);
+    else localStorage.setItem(DRAFT_KEY, JSON.stringify({ version: S.version, content: editable(), uploads: S.uploads, at: Date.now() }));
+    S.noDraft = false;
+  } catch { S.noDraft = true; } // private mode or full storage: the editor still works, and warns before the page closes
+}
+function saveDraft() {
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(writeDraft, 400);
+}
+// the last letters typed are saved too when she switches app or the page closes
+const flushDraft = () => { if (draftTimer) { clearTimeout(draftTimer); writeDraft(); } };
+window.addEventListener("pagehide", flushDraft);
+document.addEventListener("visibilitychange", () => { if (document.hidden) flushDraft(); });
+function dropDraft() {
+  clearTimeout(draftTimer);
+  draftTimer = null;
+  try { localStorage.removeItem(DRAFT_KEY); } catch { /* ignore */ }
+}
+function readDraft() {
+  try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch { return null; }
+}
+
+async function loadContent({ keepDraft = true } = {}) {
   const data = await api("content");
   S.content = withDefaults(data.content);
   S.version = data.version;
   S.storage = data.storage;
   S.saved = JSON.stringify(editable());
+  S.base = JSON.parse(S.saved);
   S.uploads = [];
   S.designer = null;
+  const draft = keepDraft ? readDraft() : null;
+  if (draft?.content && draft.version === S.version) {
+    Object.assign(S.content, draft.content);
+    withDefaults(S.content);
+    S.uploads = Array.isArray(draft.uploads) ? draft.uploads : [];
+    if (isDirty()) setTimeout(() => toast("Your unpublished changes are back. Tap Publish when you are ready."), 400);
+  } else if (draft?.content) {
+    dropDraft();
+    setTimeout(() => toast("The website was updated since your last visit, so your unpublished changes from before were removed."), 400);
+  } else if (!keepDraft) dropDraft();
   $("#login").hidden = true;
   $("#editor").hidden = false;
-  render();
+  show();
   setStatus();
 }
 
+/* ---------- the bar at the bottom ---------- */
 function setStatus(text, kind = "") {
   const dirty = isDirty();
   bar.className = `publish-bar ${kind || (dirty ? "dirty" : "")}`;
   statusEl.textContent = text || (S.pending
     ? `Uploading ${S.pending} photo${S.pending > 1 ? "s" : ""}…`
-    : dirty ? "You have changes that are not published yet." : "Everything is published.");
+    : dirty ? "Not published yet" : "All published ✓");
   publishBtn.disabled = S.busy || !dirty || S.pending > 0;
   discardBtn.disabled = S.busy || !dirty;
+  markChanged();
+  saveDraft();
 }
 const changed = () => setStatus();
 
 window.addEventListener("beforeunload", (e) => {
-  if (isDirty() || S.pending) { e.preventDefault(); e.returnValue = ""; }
+  // a photo still uploading would be lost; other changes are kept on the phone (unless the browser does not allow it)
+  if (S.pending || (S.noDraft && isDirty())) { e.preventDefault(); e.returnValue = ""; }
 });
 
-/* ---------- tabs (in the same order as the website) ---------- */
-const TABS = [
-  ["banner", "Banner", () => bannerView()],
-  ["collections", "Collections", () => collectionsView()],
-  ["gallery", "Gallery", () => galleryView()],
-  ["about", "Meet the artist", () => aboutView()],
-  ["order", "How to order", () => orderView()],
-  ["faq", "Questions", () => faqView()],
-  ["contact", "Contact", () => contactView()],
-  ["whatsapp", "WhatsApp messages", () => whatsappView()],
-  ["preview", "Link preview & Google", () => previewView()],
-];
-const tabsEl = $("#tabs");
-tabsEl.replaceChildren(...TABS.map(([id, label]) =>
-  h("button", { role: "tab", type: "button", "data-tab": id, "aria-selected": "false", onclick: () => openTab(id) }, label)));
+// the page leaves room for the bar, whatever its height (long messages wrap onto more lines)
+new ResizeObserver(() => document.documentElement.style.setProperty("--bar", `${bar.offsetHeight}px`)).observe(bar);
 
-function openTab(id, { scroll = true } = {}) {
-  if (!TABS.some(([t]) => t === id)) id = "banner";
-  S.tab = id;
-  history.replaceState(null, "", `#${id}`);
-  tabsEl.querySelectorAll("button").forEach((x) => x.setAttribute("aria-selected", x.dataset.tab === id));
-  tabsEl.querySelector(`[data-tab="${id}"]`).scrollIntoView({ block: "nearest", inline: "center" });
-  render();
-  if (scroll) { panel.focus({ preventScroll: true }); window.scrollTo({ top: 0 }); }
+/* While she types on a phone, the keyboard takes half the screen: the bar steps aside and comes back when the keyboard closes. */
+const narrow = matchMedia("(max-width: 899px)");
+const vv = window.visualViewport;
+const viewHeight = () => (vv ? vv.height * vv.scale : window.innerHeight);
+let fullHeight = viewHeight();
+const isTextBox = (el) => !!el?.matches?.("textarea, input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=button])");
+function checkTyping() {
+  const typingBox = isTextBox(document.activeElement);
+  if (!typingBox) fullHeight = viewHeight();
+  document.body.classList.toggle("typing", narrow.matches && typingBox && viewHeight() < fullHeight - 120);
 }
-S.tab = location.hash.slice(1) || "banner";
+document.addEventListener("focusin", () => setTimeout(checkTyping, 350));
+document.addEventListener("focusout", () => setTimeout(checkTyping, 60));
+vv?.addEventListener("resize", checkTyping);
+window.addEventListener("resize", checkTyping);
+
+/* ---------- sections (in the same order as the website) ---------- */
+const TABS = [
+  ["banner", "Banner", "Top of the page: words, photos, Instagram button", () => bannerView()],
+  ["collections", "Collections", "Your products", () => collectionsView()],
+  ["gallery", "Gallery", "Photos of your work", () => galleryView()],
+  ["about", "Meet the artist", "Your photo and your story", () => aboutView()],
+  ["order", "How to order", "The steps and the custom order form", () => orderView()],
+  ["faq", "Questions", "Questions and answers", () => faqView()],
+  ["contact", "Contact", "Social pages and the footer", () => contactView()],
+  ["whatsapp", "WhatsApp messages", "The messages customers send you", () => whatsappView()],
+  ["preview", "Link preview & Google", "The picture when your link is shared, and Google", () => previewView()],
+];
+const isTab = (id) => TABS.some(([t]) => t === id);
+/** Which saved content each section shows, to mark the sections with unpublished changes. */
+const TAB_KEYS = {
+  banner: ["banner", "hero", "links.instagram"],
+  collections: ["products", "sections.collections"],
+  gallery: ["gallery", "sections.gallery"],
+  about: ["about", "sections.about"],
+  order: ["steps", "sections.process", "sections.order"],
+  faq: ["faq", "sections.faq"],
+  contact: ["links", "footer", "sections.contact"],
+  whatsapp: ["whatsapp"],
+  preview: ["seo"],
+};
+const pick = (obj, path) => path.split(".").reduce((x, k) => x?.[k], obj);
+const tabChanged = (id) => TAB_KEYS[id].some((p) => JSON.stringify(pick(S.content, p)) !== JSON.stringify(pick(S.base, p)));
+
+const editorEl = $("#editor");
+const homeEl = $("#home");
+const sectionRow = ([id, label, about]) => h("button", { class: "row", type: "button", "data-tab": id, onclick: () => openTab(id) },
+  h("span", { class: "row-text" }, h("strong", {}, label), h("small", {}, about)),
+  h("span", { class: "badge" }, "Changed"),
+  h("span", { class: "chev", "aria-hidden": "true" }, "›"));
+homeEl.replaceChildren(
+  h("h2", { class: "home-title" }, "What would you like to change?"),
+  h("p", { class: "home-group" }, "Your website, from top to bottom"),
+  h("div", { class: "rows" }, TABS.slice(0, 7).map(sectionRow)),
+  h("p", { class: "home-group" }, "Sharing"),
+  h("div", { class: "rows" }, TABS.slice(7).map(sectionRow)),
+  h("div", { class: "home-foot" },
+    h("button", { class: "btn ghost small", type: "button", onclick: () => signOut() }, "Sign out"),
+  ),
+);
+
+function markChanged() {
+  if (!S.content) return;
+  homeEl.querySelectorAll(".row").forEach((row) => {
+    row.classList.toggle("changed", tabChanged(row.dataset.tab));
+    if (row.dataset.tab === S.tab) row.setAttribute("aria-current", "page"); else row.removeAttribute("aria-current");
+  });
+}
+
+/** On a phone, opening a section adds a step to the history, so the phone's Back button returns to the list. */
+function openTab(id) {
+  if (!isTab(id)) id = "banner";
+  const fromHome = S.home && narrow.matches; // on a computer the list stays on the left, so no extra step
+  S.tab = id;
+  S.home = false;
+  if (fromHome) history.pushState({ fromHome: true }, "", `#${id}`);
+  else history.replaceState(history.state, "", `#${id}`);
+  show();
+  panel.focus({ preventScroll: true });
+  window.scrollTo({ top: 0 });
+}
+function goHome() {
+  if (history.state?.fromHome) return history.back(); // the popstate below shows the list
+  history.replaceState(null, "", location.pathname + location.search);
+  S.home = true;
+  show();
+  window.scrollTo({ top: 0 });
+}
+window.addEventListener("popstate", () => {
+  const id = location.hash.slice(1);
+  if (isTab(id)) { S.tab = id; S.home = false; } else S.home = true;
+  show();
+  window.scrollTo({ top: 0 });
+});
+$("#back").addEventListener("click", goHome);
+
+S.tab = isTab(location.hash.slice(1)) ? location.hash.slice(1) : "banner";
+S.home = !isTab(location.hash.slice(1));
+
+function show() {
+  editorEl.classList.toggle("at-home", S.home);
+  render();
+  markChanged();
+}
 
 function render() {
   const view = TABS.find(([t]) => t === S.tab) || TABS[0];
-  tabsEl.querySelectorAll("button").forEach((x) => x.setAttribute("aria-selected", x.dataset.tab === view[0]));
-  panel.replaceChildren(view[2]());
+  panel.replaceChildren(view[3]());
 }
 
 /* ---------- photos: upload ---------- */
@@ -273,6 +414,12 @@ function thumb(img, opts = {}) {
   );
   if (img) info.el = el;
   return el;
+}
+
+function miniThumb(img, empty = "No photo") {
+  const src = img ? photoUrl(img, true) : "";
+  return h("span", { class: "mini-thumb", "aria-hidden": "true" },
+    src ? h("img", { src, alt: "", loading: "lazy", style: { objectPosition: FOCUS_POS[img.focus] || FOCUS_POS.center }, onerror: (e) => e.target.replaceWith(h("span", {}, "New")) }) : h("span", {}, empty));
 }
 
 function downloadButton(img, name) {
@@ -380,6 +527,38 @@ function autoField(label, get, set, auto, opts = {}) {
 
 function box(title, intro, ...children) {
   return h("section", { class: "box" }, title ? h("h3", {}, title) : null, intro ? h("p", { class: "hint" }, intro) : null, ...children);
+}
+
+/** A box that opens with a tap, for things she changes rarely. `peek` shows what is inside while it is closed.
+    It stays open or closed when the page is redrawn. */
+function fold(title, peek, intro, ...children) {
+  const key = `${S.tab}:${title}`;
+  const d = h("details", { class: "box fold", open: S.open.has(key) },
+    h("summary", {}, h("span", { class: "fold-text" }, h("strong", {}, title), peek ? h("small", {}, peek) : null)),
+    h("div", { class: "fold-body" }, intro ? h("p", { class: "hint" }, intro) : null, ...children));
+  d.addEventListener("toggle", () => (d.open ? S.open.add(key) : S.open.delete(key)));
+  return d;
+}
+const short = (s, n = 60) => { const t = plain(s).replace(/\s+/g, " ").trim(); return t.length > n ? `${t.slice(0, n - 1)}…` : t; };
+
+/** The titles at the top of a section, closed until she taps them. */
+function titlesFold(key, title = "Titles on the website", intro = null) {
+  const heading = short(S.content.sections[key].heading, 50);
+  return fold(title, heading ? `“${heading}”` : "The heading is empty", intro, ...titleFields(key));
+}
+
+/** One product or question in a list: a row she taps to open. Remembers which ones are open. */
+const openItems = new WeakSet();
+function itemFold(obj, summary, ...body) {
+  const d = h("details", { class: "item-fold", open: openItems.has(obj) }, h("summary", {}, ...summary), ...body);
+  d.addEventListener("toggle", () => (d.open ? openItems.add(obj) : openItems.delete(obj)));
+  return d;
+}
+/** Opens every fold that holds a field marked in red, so she sees what to fix. */
+function openInvalid() {
+  panel.querySelectorAll(".invalid").forEach((el) => {
+    for (let d = el.closest("details"); d; d = d.parentElement?.closest("details")) d.open = true;
+  });
 }
 
 function moveTools(list, i, rerender, { label = "item" } = {}) {
@@ -523,11 +702,11 @@ function collectionsView() {
   const rerender = () => render();
   return h("div", {},
     h("h2", {}, "Collections"),
-    h("p", { class: "intro" }, "The things you make. Each one has its own card with an “Ask on WhatsApp” button, and is a choice in the order form."),
-    box("Titles on the website", null, ...titleFields("collections")),
+    h("p", { class: "intro" }, "The things you make. Tap a product to change it."),
+    titlesFold("collections"),
     h("h3", { class: "list-title" }, `Your products (${list.length})`),
-    h("p", { class: "hint" }, "Untick “Show on website” to hide a product for a while without deleting it. Product photos are shown square."),
     h("ol", { class: "items" }, list.map((p, i) => {
+      const nameEl = h("strong", {}, p.name || "New product");
       const photoTools = h("div", { class: "photo-tools" },
         fileButton(p.image ? "Change photo" : "Add photo", ([file]) => {
           // the old description was about the old photo; an empty one falls back to "<name>, handmade by Megha Gohil"
@@ -541,12 +720,15 @@ function collectionsView() {
         p.image ? h("button", { class: "btn small ghost", type: "button", onclick: () => { delete p.image; rerender(); changed(); } }, "Remove photo") : null,
       );
       const opts = { ratio: "1", empty: p.art ? "Drawing" : "No photo" };
-      return h("li", { class: `item${p.hidden ? " is-hidden" : ""}` },
+      return h("li", {}, itemFold(p, [
+        miniThumb(p.image, p.art ? "Drawing" : "No photo"),
+        h("span", { class: "fold-text" }, nameEl, h("small", {}, p.hidden ? "Hidden from the website" : short(p.description, 70))),
+      ],
+      h("div", { class: `item${p.hidden ? " is-hidden" : ""}` },
         thumb(p.image, opts),
         h("div", { class: "item-body" },
-          h("span", { class: "pos" }, `PRODUCT ${i + 1}${p.hidden ? " · HIDDEN" : ""}`),
           photoTools,
-          field("Name", p.name, (v) => (p.name = v), { max: 60, required: true }),
+          field("Name", p.name, (v) => { p.name = v; nameEl.textContent = v || "New product"; }, { max: 60, required: true }),
           field("Description", p.description, (v) => (p.description = v), { multiline: true, rows: 2, max: 300, required: true }),
           field("Name in the order form", p.label, (v) => (p.label = v), { max: 40, hint: "(short)" }),
           p.image ? field("Describe the photo", p.image.alt, (v) => (p.image.alt = v), { multiline: true, rows: 2, max: 250, hint: "(optional; Google reads this)" }) : null,
@@ -563,15 +745,17 @@ function collectionsView() {
             }, "Delete"),
           ),
         ),
-      );
+      )));
     })),
     h("div", { class: "add-row" },
       h("button", {
         class: "btn primary", type: "button",
         onclick: () => {
-          list.push({ name: "", label: "", description: "" });
+          const np = { name: "", label: "", description: "" };
+          list.push(np);
+          openItems.add(np);
           rerender(); changed();
-          panel.querySelector(".items > .item:last-child input[type=text]")?.focus();
+          panel.querySelector(".items > li:last-child input[type=text]")?.focus();
         },
       }, "＋ Add a product"),
     ),
@@ -597,8 +781,8 @@ function galleryView() {
 
   return h("div", {},
     h("h2", {}, "Gallery"),
-    h("p", { class: "intro" }, "These photos are shown in the Gallery on your website, in this order. New photos go to the top. Write a short description under each photo: it helps Google show your work to people searching."),
-    box("Titles on the website", null, ...titleFields("gallery")),
+    h("p", { class: "intro" }, "Shown in this order. New photos go to the top. A short description under each photo helps Google show your work."),
+    titlesFold("gallery"),
     h("label", { class: "add-photos" }, "＋ Add photos", input),
     h("div", { class: "row-end" }, dlAll),
     list.length ? h("ol", { class: "items" }, list.map((g, i) =>
@@ -629,7 +813,7 @@ function aboutView() {
   return h("div", {},
     h("h2", {}, "Meet the artist"),
     h("p", { class: "intro" }, "Your photo and your words, so customers get to know the person behind the work."),
-    box("Titles on the website", null, ...titleFields("about")),
+    titlesFold("about"),
     box("Your photo", null,
       photoSlot("Photo", () => a.photo, (v) => (a.photo = v), { ratio: "4 / 5", shape: "Shown tall (4 : 5)", captionHint: "(hand-written label)" }),
     ),
@@ -648,13 +832,13 @@ function aboutView() {
       )),
       paras.length < 6 ? h("div", { class: "add-row" }, h("button", { class: "btn", type: "button", onclick: () => { paras.push(""); render(); changed(); } }, "＋ Add a paragraph")) : null,
     ),
-    box("Three highlights", "The three small cards under your words. Each has its own little drawing.",
+    fold("Three highlights", a.values.map((v) => v.title).filter(Boolean).join(" · "), "The three small cards under your words. Each has its own little drawing.",
       ...a.values.map((v, i) => h("div", { class: "pair" },
         field(`Highlight ${i + 1}`, v.title, (x) => (v.title = x), { max: 40, required: true }),
         field("Text", v.text, (x) => (v.text = x), { max: 80, required: true }),
       )),
     ),
-    box("For Google and AI assistants", "Not shown as a block on the website. Google and assistants such as ChatGPT use it to describe you.",
+    fold("For Google and AI assistants", "Your short bio and crafts", "Not shown as a block on the website. Google and assistants such as ChatGPT use it to describe you.",
       field("Short bio (one or two sentences)", a.bio, (v) => (a.bio = v), { multiline: true, rows: 3, max: 400, required: true, ideal: [80, 300] }),
       wordsField("Crafts you are known for", a.knowsAbout, (v) => (a.knowsAbout = v), { max: 400, each: 50 }),
     ),
@@ -666,8 +850,8 @@ function orderView() {
   const list = S.content.steps;
   return h("div", {},
     h("h2", {}, "How to order"),
-    h("p", { class: "intro" }, "The steps that explain how ordering works, and the custom order form that opens WhatsApp with the order ready to send."),
-    box("Steps: titles", null, ...titleFields("process")),
+    h("p", { class: "intro" }, "The steps that explain how ordering works, and the custom order form."),
+    titlesFold("process"),
     h("h3", { class: "list-title" }, `Steps (${list.length})`),
     h("ol", { class: "items" }, list.map((s, i) =>
       h("li", { class: "item wide" },
@@ -684,7 +868,7 @@ function orderView() {
       )
     )),
     list.length < 6 ? h("div", { class: "add-row" }, h("button", { class: "btn", type: "button", onclick: () => { list.push({ title: "", text: "" }); render(); changed(); } }, "＋ Add a step")) : null,
-    box("Custom order form", "The WhatsApp message this form sends is under “WhatsApp messages”. The choices in the form are your products (Collections).", ...titleFields("order")),
+    titlesFold("order", "Custom order form", "The WhatsApp message this form sends is under “WhatsApp messages”. The choices in the form are your products (Collections)."),
   );
 }
 
@@ -693,22 +877,33 @@ function faqView() {
   const list = S.content.faq;
   return h("div", {},
     h("h2", {}, "Questions"),
-    h("p", { class: "intro" }, "Shown in the “Frequently asked questions” section. The first one is shown open. Google and AI assistants also read these to answer questions about you."),
-    box("Titles on the website", null, ...titleFields("faq")),
-    h("ol", { class: "items" }, list.map((f, i) =>
-      h("li", { class: "item wide" },
-        h("div", { class: "item-body" },
-          field(`Question ${i + 1}`, f.q, (v) => (f.q = v), { max: 200, required: true }),
-          field("Answer", f.a, (v) => (f.a = v), { multiline: true, rows: 3, max: 1500, required: true }),
-          h("div", { class: "item-tools" },
-            moveTools(list, i, render, { label: "question" }),
-            h("span", { class: "spacer" }),
-            h("button", { class: "btn small danger", type: "button", onclick: () => { if (confirm("Delete this question?")) { list.splice(i, 1); render(); changed(); } } }, "Delete"),
+    h("p", { class: "intro" }, "The first question is shown open on the website. Google and AI assistants read these too. Tap a question to change it."),
+    titlesFold("faq"),
+    h("ol", { class: "items" }, list.map((f, i) => {
+      const qEl = h("strong", {}, f.q || "New question");
+      return h("li", {}, itemFold(f, [h("span", { class: "fold-text" }, qEl, h("small", {}, short(f.a, 70) || "No answer yet"))],
+        h("div", { class: "item wide" },
+          h("div", { class: "item-body" },
+            field(`Question ${i + 1}`, f.q, (v) => { f.q = v; qEl.textContent = v || "New question"; }, { max: 200, required: true }),
+            field("Answer", f.a, (v) => (f.a = v), { multiline: true, rows: 3, max: 1500, required: true }),
+            h("div", { class: "item-tools" },
+              moveTools(list, i, render, { label: "question" }),
+              h("span", { class: "spacer" }),
+              h("button", { class: "btn small danger", type: "button", onclick: () => { if (confirm("Delete this question?")) { list.splice(i, 1); render(); changed(); } } }, "Delete"),
+            ),
           ),
-        ),
-      )
-    )),
-    h("div", { class: "add-row" }, h("button", { class: "btn primary", type: "button", onclick: () => { list.push({ q: "", a: "" }); render(); changed(); panel.querySelector(".items > .item:last-child input")?.focus(); } }, "＋ Add a question")),
+        )));
+    })),
+    h("div", { class: "add-row" }, h("button", {
+      class: "btn primary", type: "button",
+      onclick: () => {
+        const nq = { q: "", a: "" };
+        list.push(nq);
+        openItems.add(nq);
+        render(); changed();
+        panel.querySelector(".items > li:last-child input")?.focus();
+      },
+    }, "＋ Add a question")),
   );
 }
 
@@ -718,17 +913,17 @@ function contactView() {
   return h("div", {},
     h("h2", {}, "Contact"),
     h("p", { class: "intro" }, "The contact section, your social pages and the footer at the very bottom."),
-    box("Titles on the website", null, ...titleFields("contact")),
+    titlesFold("contact"),
     box("Social pages", "Your Instagram page is used by the Instagram button on the banner, the footer and Google. Leave it empty until your page is ready.",
       instagramField(),
       field("Facebook page", l.facebook, (v) => (l.facebook = v.trim()), { type: "url", placeholder: "https://www.facebook.com/your.page", max: 200, hint: "(optional)" }),
     ),
-    box("Footer", null,
+    fold("Footer", `“${short(f.thanks)}”`, "The very bottom of the website.",
       field("Big thank-you", f.thanks, (v) => (f.thanks = v), { max: 30, required: true, preview: "script" }),
       field("Line under it", f.sub, (v) => (f.sub = v), { max: 60 }),
       field("Last line", f.copy, (v) => (f.copy = v), { max: 80, hint: `(after “© ${new Date().getFullYear()} ${s.name}.”)` }),
     ),
-    box("Fixed details", "🔒 These must match your Google listing exactly, so they are changed only by your website developer.",
+    fold("Phone, place and maps", "🔒 Locked", "These must match your Google listing exactly, so they are changed only by your website developer.",
       h("dl", { class: "fixed" },
         h("dt", {}, "Phone and WhatsApp"), h("dd", {}, s.phoneDisplay),
         h("dt", {}, "Place"), h("dd", {}, `${s.city}, ${s.region}`),
@@ -803,23 +998,23 @@ function whatsappView() {
 
   return h("div", {},
     h("h2", {}, "WhatsApp messages"),
-    h("p", { class: "intro" }, "The messages that are ready to send when a customer taps a WhatsApp button. The customer can still change them before sending. Put *stars* around words to make them bold in WhatsApp."),
-    box("First message", "Used by the green WhatsApp button, the WhatsApp tile in Contact and the “page not found” page.",
+    h("p", { class: "intro" }, "Ready to send when a customer taps a WhatsApp button; they can still change it. Put *stars* around words to make them bold. Tap a message to change it."),
+    fold("First message", short(w.general), "Used by the green WhatsApp button, the WhatsApp tile in Contact and the “page not found” page.",
       field("Message", w.general, (v) => { w.general = v.replace(/\n/g, " "); gPrev.update(); gNote.update(); }, { multiline: true, rows: 3, max: 400, required: true }),
       gNote, gPrev, h("div", { class: "row-end" }, resetButton(["general"], rerender)),
     ),
-    box("Product message", `Used by the “${w.askButton}” button on each product. {item} is replaced by the product name, for example “${firstItem}”.`,
+    fold("Product message", short(itemMessage(w.item, firstItem)), `Used by the “${w.askButton}” button on each product. {item} is replaced by the product name, for example “${firstItem}”.`,
       itemField, itemWarn, h("div", { class: "photo-tools" }, insert), iNote, iPrev,
       h("div", { class: "row-end" }, resetButton(["item"], rerender)),
     ),
-    box("Custom order message", "Sent by the custom order form. The customer's name, choice, quantity, date and details are added in the middle, one per line.",
+    fold("Custom order message", short(w.orderGreeting), "Sent by the custom order form. The customer's name, choice, quantity, date and details are added in the middle, one per line.",
       field("First line", w.orderGreeting, (v) => { w.orderGreeting = v; oPrev.update(); }, { max: 60, required: true }),
       field("Introduction", w.orderIntro, (v) => { w.orderIntro = v; oPrev.update(); }, { max: 200, hint: "(optional)" }),
       field("Closing line", w.orderOutro, (v) => { w.orderOutro = v; oPrev.update(); }, { max: 200, hint: "(optional)" }),
       field("Last line", w.orderThanks, (v) => { w.orderThanks = v; oPrev.update(); }, { max: 60, required: true }),
       oPrev, h("div", { class: "row-end" }, resetButton(["orderGreeting", "orderIntro", "orderOutro", "orderThanks"], rerender)),
     ),
-    box("Buttons", null,
+    fold("Buttons", `“${short(w.askButton)}” and the pop-up`, null,
       field("Pop-up next to the green button", w.bubble, (v) => (w.bubble = v), { max: 90, required: true, preview: "strong", hint: "(*stars* = bold)" }),
       field("Button on each product", w.askButton, (v) => (w.askButton = v), { max: 30, required: true }),
       h("div", { class: "row-end" }, resetButton(["bubble", "askButton"], rerender)),
@@ -878,7 +1073,7 @@ function previewView() {
   const debugUrl = `https://developers.facebook.com/tools/debug/?q=${encodeURIComponent(`${c.site.url}/`)}`;
   return h("div", {},
     h("h2", {}, "Link preview & Google"),
-    h("p", { class: "intro" }, "How your website looks when someone shares its link on WhatsApp, Facebook or Instagram, and how it shows in Google."),
+    h("p", { class: "intro" }, "How your website looks when its link is shared on WhatsApp, Facebook or Instagram, and in Google."),
 
     box("When someone shares your link", null,
       sharePreview(),
@@ -888,12 +1083,12 @@ function previewView() {
       ),
       S.designer ? designerView() : null,
     ),
-    box("Text in the link preview", null,
+    fold("Text in the link preview", o.shareTitle || o.shareDescription ? "Your own words" : "Written automatically", null,
       autoField("Title", () => o.shareTitle, (v) => (o.shareTitle = v), a.shareTitle, { max: 90, ideal: [15, 65] }),
       autoField("Description", () => o.shareDescription, (v) => (o.shareDescription = v), a.shareDescription, { max: 300, multiline: true, rows: 3, ideal: [60, 160] }),
       autoField("Describe the picture", () => o.shareImage.alt, (v) => (o.shareImage.alt = v), a.shareAlt, { max: 250, multiline: true, rows: 2, hint: "(for people who use screen readers)" }),
     ),
-    box("On Google", null,
+    fold("On Google", short(seoTexts(c).title), null,
       googlePreview(),
       autoField("Google title", () => o.title, (v) => (o.title = v), a.title, { max: 90, ideal: [30, 65] }),
       autoField("Google description", () => o.description, (v) => (o.description = v), a.description, { max: 300, multiline: true, rows: 3, ideal: [70, 165] }),
@@ -902,13 +1097,11 @@ function previewView() {
       h("p", { class: "hint" }, "Automatic texts are written from your products, so they stay right when you add or hide a product."),
     ),
     box("Checklist", "Things that help people find you. Green is done.", checklist()),
-    h("details", { class: "box" },
-      h("summary", {}, "Google tools (optional)"),
-      h("p", { class: "hint" }, "Google Search Console and Bing Webmaster Tools show how people find your website. When they ask you to “verify with an HTML tag”, paste the code (or the whole tag) here and publish."),
+    fold("Google tools", o.googleVerification ? "Connected" : "Optional", "Google Search Console and Bing Webmaster Tools show how people find your website. When they ask you to “verify with an HTML tag”, paste the code (or the whole tag) here and publish.",
       field("Google Search Console code", o.googleVerification, (v) => (o.googleVerification = v.trim()), { max: 300, placeholder: "e.g. 1a2B3c4D5e…" }),
       field("Bing Webmaster code", o.bingVerification, (v) => (o.bingVerification = v.trim()), { max: 300, placeholder: "e.g. 0A1B2C3D4E…" }),
     ),
-    box("After you publish a new picture", null,
+    fold("WhatsApp still shows the old picture?", "How to refresh it", null,
       h("p", { class: "hint" }, "WhatsApp remembers the preview of a link for a while, so old chats may keep the old picture. New shares show the new one, usually within a day."),
       h("p", { class: "hint" }, "To refresh it straight away, open Facebook's Sharing Debugger and tap “Scrape Again”. WhatsApp and Instagram then use the new picture too."),
       h("a", { class: "btn small ghost", href: debugUrl, target: "_blank", rel: "noopener" }, "Open the Sharing Debugger"),
@@ -1154,10 +1347,11 @@ function problems() {
 }
 
 function goTo(tab) {
-  openTab(tab);
-  // highlight empty required fields on that tab
+  if (S.tab !== tab || S.home) openTab(tab);
+  // highlight empty required fields in that section
   panel.querySelectorAll("[data-req]").forEach((el) => { if (!el.value.trim()) el.classList.add("invalid"); });
   panel.querySelectorAll(".insta input").forEach((el) => { if (instagramUrl(el.value) === null) el.classList.add("invalid"); });
+  openInvalid();
   panel.querySelector(".invalid")?.scrollIntoView({ block: "center" });
 }
 
@@ -1178,9 +1372,11 @@ publishBtn.addEventListener("click", async () => {
     S.saved = JSON.stringify(editable());
     S.uploads = [];
     S.busy = false;
+    S.base = JSON.parse(S.saved);
+    dropDraft();
     setStatus(r.storage === "local"
       ? "Saved on this computer (preview mode)."
-      : r.unchanged ? "Nothing to publish." : "Published! Your website will show the changes in about a minute.", "done");
+      : r.unchanged ? "Nothing to publish." : "Published! Live in about a minute.", "done");
   } catch (err) {
     S.busy = false;
     setStatus(err.message, "fail");
@@ -1190,7 +1386,8 @@ publishBtn.addEventListener("click", async () => {
 
 discardBtn.addEventListener("click", async () => {
   if (!confirm("Undo all changes since you last published?")) return;
-  await loadContent();
+  dropDraft();
+  await loadContent({ keepDraft: false });
   toast("Changes undone.");
 });
 

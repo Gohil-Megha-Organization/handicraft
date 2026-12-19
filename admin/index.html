@@ -8,6 +8,10 @@
   <title>Website editor · Order Your Handicraft</title>
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/icon-32.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/icon-180.png" />
+  <link rel="manifest" href="/admin/manifest.webmanifest" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Editor" />
   <link rel="stylesheet" href="/admin/admin.css" />
 </head>
 <body>
@@ -18,9 +22,11 @@
       <h1>Order Your <strong>Handicraft</strong></h1>
       <p class="muted">Website editor</p>
       <form id="loginForm">
-        <label>Password
-          <input type="password" name="password" autocomplete="current-password" required />
-        </label>
+        <label for="password">Password</label>
+        <div class="pw">
+          <input type="password" id="password" name="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" required />
+          <button class="pw-toggle" id="pwToggle" type="button" aria-pressed="false">Show</button>
+        </div>
         <button class="btn primary" type="submit">Sign in</button>
         <p class="error" id="loginError" role="alert"></p>
       </form>
@@ -28,23 +34,24 @@
   </main>
 
   <!-- ============ EDITOR ============ -->
-  <div class="editor" id="editor" hidden>
+  <!-- On a phone: a list of sections, and one section at a time (Back returns to the list).
+       On a computer: the list on the left, the section on the right. -->
+  <div class="editor at-home" id="editor" hidden>
     <header class="top">
+      <button class="back" id="back" type="button">‹ All sections</button>
       <div class="brand"><span>Order Your</span><strong>Handicraft</strong></div>
-      <div class="top-actions">
-        <a class="btn ghost small" href="/" target="_blank" rel="noopener">View website</a>
-        <button class="btn ghost small" id="signOut" type="button">Sign out</button>
-      </div>
+      <a class="btn ghost small" href="/" target="_blank" rel="noopener">View website</a>
     </header>
 
-    <nav class="tabs" id="tabs" role="tablist" aria-label="Parts of the website"></nav>
-
-    <main class="panel" id="panel" tabindex="-1"></main>
+    <div class="layout">
+      <nav class="home" id="home" aria-label="Parts of the website"></nav>
+      <main class="panel" id="panel" tabindex="-1"></main>
+    </div>
 
     <div class="publish-bar" id="bar">
       <p id="status" role="status" aria-live="polite">Loading…</p>
       <div class="bar-actions">
-        <button class="btn ghost" id="discard" type="button" disabled>Undo changes</button>
+        <button class="btn ghost" id="discard" type="button" disabled>Undo</button>
         <button class="btn primary" id="publish" type="button" disabled>Publish</button>
       </div>
     </div>

@@ -5,11 +5,15 @@ You can change your website photos, text and WhatsApp messages from your phone, 
 **Open:** https://handicraft-nine.vercel.app/admin
 **Password:** you will get it separately. Please keep it private.
 
-Tip: after signing in, add the page to your home screen (Chrome: ⋮ → "Add to Home screen"; iPhone Safari: Share → "Add to Home Screen").
+Tip: after signing in, add the editor to your home screen (Chrome: ⋮ → "Add to Home screen"; iPhone Safari: Share → "Add to Home Screen"). It then opens like an app, called **Editor**.
 
-## The tabs follow your website from top to bottom
+## Finding your way
+- The editor opens on a list of the parts of your website, from top to bottom. Tap one to open it.
+- Tap **‹ All sections** at the top, or your phone's Back button, to go back to the list.
+- Products, questions, WhatsApp messages and titles you rarely change are shown as rows. Tap a row to open it, and tap it again to close it.
+- A yellow **Changed** label in the list shows where you have changes that are not published yet.
 
-| Tab | What you can change |
+| Section | What you can change |
 |---|---|
 | **Banner** | The hand-written line, the line under your name, the words on the pink strip, your Instagram page for the Instagram button, and the two photos at the top |
 | **Collections** | The section titles, and your products: photo, name, description; hide, add or reorder them |
@@ -66,9 +70,11 @@ The Google title and descriptions are written automatically from your products, 
 
 ## Good to know
 - Nothing changes on the website until you tap **Publish**. Your website then updates in about a minute.
-- Tap **Undo changes** to go back to how it was the last time you published.
+- Your changes are kept on your phone until you publish, even if you close the page, take a call or the page reloads. When you open the editor again, they are back.
+- While you type, the Publish bar hides to make room for the keyboard. It comes back when the keyboard closes.
+- Tap **Undo** to go back to how it was the last time you published.
 - Your business name, your name and your phone number are locked, so they always match Google. Ask your website developer to change them.
 - Photos are made smaller automatically, and hidden details such as your location are removed before they go online.
 - If you type a wrong password 3 times, sign-in is locked for 15 minutes for your safety. Wait and try again, or switch between Wi-Fi and mobile data.
-- If you see a message in red at the bottom, it tells you what to fix and opens the right tab.
+- If you see a message in red at the bottom, it tells you what to fix, opens the right section and marks the box in red.
 - If something does not work, take a screenshot and send it to your website developer.
