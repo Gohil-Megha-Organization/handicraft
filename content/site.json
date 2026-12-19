@@ -223,16 +223,16 @@
       }
     },
     {
-      "name": "Photo Embroidery",
-      "label": "Photo embroidery",
-      "description": "Your photo framed in an embroidery hoop with stitched flowers.",
-      "art": "embroidery"
-    },
-    {
       "name": "Saree Latkans",
       "label": "Saree latkan",
       "description": "Handmade tassel latkans to finish a saree or blouse beautifully.",
       "art": "latkan"
+    },
+    {
+      "name": "Photo Embroidery",
+      "label": "Photo embroidery",
+      "description": "Your photo framed in an embroidery hoop with stitched flowers.",
+      "art": "embroidery"
     },
     {
       "name": "Macramé Mobile Bag",
