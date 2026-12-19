@@ -1,22 +1,32 @@
 /* =========================================================
-   Settings — edit these two lines when needed
+   Settings
+   Photos, texts, products, questions, links and the WhatsApp messages
+   are edited at /admin (stored in content/site.json). The page carries
+   the WhatsApp number and messages in a small JSON block (#siteConfig).
    ========================================================= */
-const WHATSAPP_NUMBER = "919737652115";
-const INSTAGRAM_URL = ""; // paste the Instagram profile link here, e.g. "https://instagram.com/orderyourhandicraft"
+const CONFIG = (() => {
+  try { return JSON.parse(document.getElementById("siteConfig").textContent); } catch { return {}; }
+})();
+const WHATSAPP_NUMBER = CONFIG.whatsapp || "919737652115";
 
 /* =========================================================
    WhatsApp messages (line breaks + *bold* render in WhatsApp)
    ========================================================= */
+const MSG = {
+  general: "Hello Megha, I came across your handicrafts and would love to see more designs. Thank you.",
+  item: "Hello Megha, I am interested in your *{item}*. Could you please share the designs, prices and time needed? Thank you.",
+  orderGreeting: "Hello Megha,",
+  orderIntro: "I would like to place a custom order.",
+  orderOutro: "Please let me know the price and timeline.",
+  orderThanks: "Thank you.",
+  ...CONFIG.messages,
+};
+
 const waLink = (text) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
-
-const GENERAL_MESSAGE =
-  "Hello Megha, I came across your handicrafts and would love to see more designs. Thank you.";
-
-const itemMessage = (item) =>
-  `Hello Megha, I am interested in your *${item}*. Could you please share the designs, prices and time needed? Thank you.`;
+const itemMessage = (item) => MSG.item.split("{item}").join(item);
 
 document.querySelectorAll(".js-wa").forEach((a) => {
-  a.href = waLink(GENERAL_MESSAGE);
+  a.href = waLink(MSG.general);
   a.target = "_blank";
   a.rel = "noopener";
 });
@@ -35,11 +45,8 @@ function toast(msg) {
   toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2400);
 }
 
-/* ---------- Instagram button (no link yet) ---------- */
-document.getElementById("instaBtn").addEventListener("click", () => {
-  if (INSTAGRAM_URL) window.open(INSTAGRAM_URL, "_blank", "noopener");
-  else toast("Instagram page coming soon!");
-});
+/* ---------- Instagram button (a plain button until a link is added in /admin) ---------- */
+document.getElementById("instaBtn")?.addEventListener("click", () => toast("Instagram page coming soon!"));
 
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -96,21 +103,42 @@ const revealIO = new IntersectionObserver(
 );
 document.querySelectorAll(".reveal").forEach((el) => revealIO.observe(el));
 
-/* ---------- gallery: tap a photo to see it bigger ---------- */
+/* ---------- gallery: tap a photo to see it bigger, then swipe or use the arrows ---------- */
 const lightbox = document.getElementById("lightbox");
 const lightboxImg = document.getElementById("lightboxImg");
 const lightboxCaption = document.getElementById("lightboxCaption");
-document.querySelectorAll(".g-item").forEach((item) =>
-  item.addEventListener("click", () => {
-    const img = item.querySelector("img");
-    lightboxImg.src = img.currentSrc || img.src;
-    lightboxImg.alt = img.alt;
-    lightboxCaption.textContent = img.alt;
-    lightbox.showModal();
-  })
+const galleryItems = [...document.querySelectorAll(".g-item")];
+let current = 0;
+function showPhoto(i) {
+  current = (i + galleryItems.length) % galleryItems.length;
+  const item = galleryItems[current];
+  const img = item.querySelector("img");
+  lightboxImg.src = item.dataset.full || img.currentSrc || img.src;
+  lightboxImg.alt = img.alt;
+  lightboxCaption.textContent = img.alt;
+  // fetch the next photo early so swiping feels instant
+  const next = galleryItems[(current + 1) % galleryItems.length];
+  if (next?.dataset.full) new Image().src = next.dataset.full;
+}
+galleryItems.forEach((item, i) =>
+  item.addEventListener("click", () => { showPhoto(i); lightbox.showModal(); })
 );
 document.getElementById("lightboxClose").addEventListener("click", () => lightbox.close());
+document.getElementById("lightboxPrev").addEventListener("click", () => showPhoto(current - 1));
+document.getElementById("lightboxNext").addEventListener("click", () => showPhoto(current + 1));
 lightbox.addEventListener("click", (e) => { if (e.target === lightbox) lightbox.close(); });
+lightbox.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowLeft") showPhoto(current - 1);
+  if (e.key === "ArrowRight") showPhoto(current + 1);
+});
+let touchX = null;
+lightbox.addEventListener("touchstart", (e) => { touchX = e.touches[0].clientX; }, { passive: true });
+lightbox.addEventListener("touchend", (e) => {
+  if (touchX === null) return;
+  const dx = e.changedTouches[0].clientX - touchX;
+  touchX = null;
+  if (Math.abs(dx) > 40) showPhoto(current + (dx < 0 ? 1 : -1));
+}, { passive: true });
 
 /* ---------- hide the floating button where it would cover a form or its own buttons ---------- */
 const waWrap = document.querySelector(".wa-wrap");
@@ -149,21 +177,21 @@ form.addEventListener("submit", (e) => {
     form.elements.name.focus();
     return;
   }
-  const lines = [
-    "Hello Megha,",
-    "",
-    "I would like to place a custom order.",
-    "",
+  const lines = [MSG.orderGreeting, ""];
+  if (MSG.orderIntro) lines.push(MSG.orderIntro, "");
+  lines.push(
     `*Name:* ${f.get("name").trim()}`,
     `*Item:* ${f.get("item")}`,
     `*Quantity:* ${f.get("qty")}`,
-  ];
+  );
   if (f.get("date")) {
     const d = new Date(f.get("date") + "T00:00");
     lines.push(`*Needed by:* ${d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}`);
   }
   if (f.get("notes").trim()) lines.push(`*Details:* ${f.get("notes").trim()}`);
-  lines.push("", "Please let me know the price and timeline.", "", "Thank you.");
+  lines.push("");
+  if (MSG.orderOutro) lines.push(MSG.orderOutro, "");
+  lines.push(MSG.orderThanks);
   window.open(waLink(lines.join("\n")), "_blank", "noopener");
 });
 

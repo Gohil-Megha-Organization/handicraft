@@ -1,0 +1,584 @@
+{
+  "_note": "Edited from /admin. If you edit this file by hand, run: npm run render",
+  "site": {
+    "url": "https://handicraft-nine.vercel.app",
+    "name": "Order Your Handicraft",
+    "artist": "Megha Gohil",
+    "alternateNames": [
+      "Order-Your-Handicraft",
+      "OrderYourHandicraft",
+      "Order Your Handicraft by Megha Gohil"
+    ],
+    "phone": "+91-97376-52115",
+    "phoneDisplay": "+91 97376 52115",
+    "whatsapp": "919737652115",
+    "city": "Ahmedabad",
+    "region": "Gujarat",
+    "country": "IN",
+    "geo": {
+      "lat": 22.9991913,
+      "lng": 72.5158579
+    },
+    "googleProfile": "https://share.google/e2a31JcxkANYTJn6H",
+    "maps": "https://maps.app.goo.gl/RWnCBJBSpsAyjJ448",
+    "logo": "assets/icon-512.png"
+  },
+  "links": {
+    "instagram": "",
+    "facebook": ""
+  },
+  "banner": {
+    "slogan": "Good things are handmade",
+    "subtitle": "Handmade dream catchers, keychains, torans, mobile cover & goggles decoration and gifts in Ahmedabad",
+    "strip": [
+      "Dream catchers",
+      "Keychains",
+      "Torans",
+      "Mobile covers",
+      "Customised gifts"
+    ],
+    "scrollHint": "See her work"
+  },
+  "hero": [
+    {
+      "src": "assets/photos/dream-catchers-1200.webp",
+      "w": 1200,
+      "h": 633,
+      "alt": "Handmade tree-of-life dream catchers with beads and feathers in many colours",
+      "small": {
+        "src": "assets/photos/dream-catchers-640.webp",
+        "w": 640
+      },
+      "caption": "Dream catchers"
+    },
+    {
+      "src": "assets/photos/mobile-cover.webp",
+      "w": 640,
+      "h": 640,
+      "alt": "Clear mobile cover decorated by hand with silver charms, pearls, crystals and little bells",
+      "small": {
+        "src": "assets/photos/mobile-cover-sm.webp",
+        "w": 480
+      },
+      "caption": "Mobile cover"
+    }
+  ],
+  "sections": {
+    "collections": {
+      "menu": "Collections",
+      "eyebrow": "Collections",
+      "heading": "Handmade *with love*",
+      "intro": "Tap *Ask on WhatsApp* on any piece. Prices and sizes are shared there, because every order is made for you."
+    },
+    "gallery": {
+      "menu": "Gallery",
+      "eyebrow": "Gallery",
+      "heading": "From Megha's *worktable*",
+      "intro": "Tap a photo to see it bigger, then swipe for the next one."
+    },
+    "about": {
+      "menu": "About Megha",
+      "eyebrow": "Meet the artist",
+      "heading": "Hi, I'm *Megha*",
+      "signature": "Megha"
+    },
+    "process": {
+      "eyebrow": "How to order",
+      "heading": "Four *simple* steps"
+    },
+    "order": {
+      "menu": "Custom order",
+      "eyebrow": "Custom order",
+      "heading": "Order",
+      "intro": "Fill this in and WhatsApp opens with your request ready to send. No sign-up and no payment now.",
+      "button": "Send on WhatsApp"
+    },
+    "faq": {
+      "menu": "Questions",
+      "eyebrow": "Questions",
+      "heading": "Frequently asked *questions*"
+    },
+    "contact": {
+      "menu": "Contact",
+      "eyebrow": "Contact",
+      "heading": "Order Your Handicraft, *Ahmedabad*",
+      "note": "Orders by WhatsApp or phone. Pick-up by arrangement."
+    }
+  },
+  "products": [
+    {
+      "name": "Dream Catchers",
+      "label": "Dream catcher",
+      "description": "Beads, feathers and a tree of life, in every colour you can think of.",
+      "image": {
+        "src": "assets/photos/dream-catchers-sq-640.webp",
+        "w": 640,
+        "h": 640,
+        "alt": "Tree-of-life dream catchers with coloured beads and feathers",
+        "small": {
+          "src": "assets/photos/dream-catchers-sq-640-sm.webp",
+          "w": 480
+        }
+      }
+    },
+    {
+      "name": "Keychains",
+      "label": "Keychain",
+      "description": "Mini dream catchers with tassels, evil-eye beads and silver charms. Lovely small gifts.",
+      "image": {
+        "src": "assets/photos/keychains-510.webp",
+        "w": 510,
+        "h": 510,
+        "alt": "Keychains with blue evil-eye beads and silver charms"
+      }
+    },
+    {
+      "name": "Torans",
+      "label": "Toran",
+      "description": "Rows of wool tassels on beaded strings to welcome guests at the door.",
+      "image": {
+        "src": "assets/photos/toran-tassel-rows.webp",
+        "w": 640,
+        "h": 640,
+        "alt": "Handmade toran with rows of purple, teal and pink wool tassels on beaded strings",
+        "small": {
+          "src": "assets/photos/toran-tassel-rows-sm.webp",
+          "w": 480
+        }
+      }
+    },
+    {
+      "name": "Wall Hangings",
+      "label": "Wall hanging",
+      "description": "Boho wall hangings with tassels, feathers, beads and flowers, made in your colours.",
+      "image": {
+        "src": "assets/photos/wall-hanging-wicker-640.webp",
+        "w": 640,
+        "h": 640,
+        "alt": "Handmade wicker wall hanging with a pearl web, pink rose, navy flower, tassels and pink feathers",
+        "small": {
+          "src": "assets/photos/wall-hanging-wicker-640-sm.webp",
+          "w": 480
+        }
+      }
+    },
+    {
+      "name": "Lippan Art Chakla",
+      "label": "Lippan chakla",
+      "description": "Kutchi mud-and-mirror Lippan work on round and square chaklas, ready to hang.",
+      "image": {
+        "src": "assets/photos/lippan-chakla.webp",
+        "w": 640,
+        "h": 640,
+        "alt": "Round and square Lippan art chaklas with mirrors, shells and colourful mud-work",
+        "small": {
+          "src": "assets/photos/lippan-chakla-sm.webp",
+          "w": 480
+        }
+      }
+    },
+    {
+      "name": "Glass Art",
+      "label": "Glass art",
+      "description": "Glass urlis and glassware dressed up with pom-poms, beads and mirror charms.",
+      "image": {
+        "src": "assets/photos/glass-urli.webp",
+        "w": 640,
+        "h": 640,
+        "alt": "Glass urli decorated with pom-poms, beads and mirror charms, with a lit tealight inside",
+        "small": {
+          "src": "assets/photos/glass-urli-sm.webp",
+          "w": 480
+        }
+      }
+    },
+    {
+      "name": "Mobile Cover Decoration",
+      "label": "Mobile cover",
+      "description": "Covered by hand in silver charms, pearls and crystals.",
+      "image": {
+        "src": "assets/photos/mobile-cover.webp",
+        "w": 640,
+        "h": 640,
+        "alt": "Clear mobile cover decorated by hand with silver charms, pearls, crystals and little bells",
+        "small": {
+          "src": "assets/photos/mobile-cover-sm.webp",
+          "w": 480
+        }
+      }
+    },
+    {
+      "name": "Goggles Decoration",
+      "label": "Goggles",
+      "description": "Sunglasses dressed up with kundan stones, pearls and crystals.",
+      "image": {
+        "src": "assets/photos/goggles-kundan.webp",
+        "w": 560,
+        "h": 560,
+        "alt": "Pink sunglasses decorated by hand with kundan stones and crystals",
+        "small": {
+          "src": "assets/photos/goggles-kundan-sm.webp",
+          "w": 480
+        }
+      }
+    },
+    {
+      "name": "Photo Embroidery",
+      "label": "Photo embroidery",
+      "description": "Your photo framed in an embroidery hoop with stitched flowers.",
+      "art": "embroidery"
+    },
+    {
+      "name": "Saree Latkans",
+      "label": "Saree latkan",
+      "description": "Handmade tassel latkans to finish a saree or blouse beautifully.",
+      "art": "latkan"
+    },
+    {
+      "name": "Macramé Mobile Bag",
+      "label": "Macramé mobile bag",
+      "description": "Hand-knotted macramé sling bag for your phone, finished with silver charms.",
+      "image": {
+        "src": "assets/photos/custom-gift-510.webp",
+        "w": 510,
+        "h": 510,
+        "alt": "Handmade white macramé mobile bag with silver charms"
+      },
+      "dark": true
+    },
+    {
+      "name": "Customised Gifts",
+      "label": "Something custom",
+      "description": "Made around your idea, like this wedding calendar hoop with your names and special date.",
+      "image": {
+        "src": "assets/photos/custom-calendar-640.webp",
+        "w": 640,
+        "h": 640,
+        "alt": "Customised wedding calendar hoop with embroidered couple, names, roses and a heart on the wedding date, with tassels and feathers",
+        "small": {
+          "src": "assets/photos/custom-calendar-640-sm.webp",
+          "w": 480
+        }
+      }
+    }
+  ],
+  "gallery": [
+    {
+      "src": "assets/photos/gallery/dreamcatcher-wicker-rose.webp",
+      "w": 900,
+      "h": 900,
+      "alt": "Wicker dream catcher with a pearl web, pink rose, navy flower, butterfly and pink feathers",
+      "small": {
+        "src": "assets/photos/gallery/dreamcatcher-wicker-rose-sm.webp",
+        "w": 480
+      }
+    },
+    {
+      "src": "assets/photos/gallery/custom-calendar.webp",
+      "w": 900,
+      "h": 900,
+      "alt": "Customised wedding calendar hoop with embroidered couple, roses, tassels and feathers",
+      "small": {
+        "src": "assets/photos/gallery/custom-calendar-sm.webp",
+        "w": 480
+      }
+    },
+    {
+      "src": "assets/photos/gallery/dreamcatcher-flower.webp",
+      "w": 675,
+      "h": 900,
+      "alt": "Mint green dream catcher with a silver flower medallion, glass beads and soft feathers",
+      "small": {
+        "src": "assets/photos/gallery/dreamcatcher-flower-sm.webp",
+        "w": 480
+      }
+    },
+    {
+      "src": "assets/photos/gallery/toran-tassel-rows.webp",
+      "w": 900,
+      "h": 900,
+      "alt": "Toran with rows of purple, teal, pink, orange and green tassels on beaded strings",
+      "small": {
+        "src": "assets/photos/gallery/toran-tassel-rows-sm.webp",
+        "w": 480
+      }
+    },
+    {
+      "src": "assets/photos/gallery/keychains-dreamcatcher.webp",
+      "w": 599,
+      "h": 900,
+      "alt": "Rainbow of dream catcher keychains with cotton tassels, beads and silver charms",
+      "small": {
+        "src": "assets/photos/gallery/keychains-dreamcatcher-sm.webp",
+        "w": 480
+      }
+    },
+    {
+      "src": "assets/photos/gallery/lippan-wall.webp",
+      "w": 900,
+      "h": 600,
+      "alt": "A wall of Lippan art chaklas in red, blue, green and orange with mirrors and shells",
+      "small": {
+        "src": "assets/photos/gallery/lippan-wall-sm.webp",
+        "w": 480
+      }
+    },
+    {
+      "src": "assets/photos/gallery/glass-urli.webp",
+      "w": 675,
+      "h": 900,
+      "alt": "Glass urli decorated with pom-poms, beads and mirror charms, with a lit tealight",
+      "small": {
+        "src": "assets/photos/gallery/glass-urli-sm.webp",
+        "w": 480
+      }
+    },
+    {
+      "src": "assets/photos/gallery/mobile-cover.webp",
+      "w": 675,
+      "h": 900,
+      "alt": "Clear mobile cover covered in silver charms, pearls and crystals, with a bell charm at the bottom",
+      "small": {
+        "src": "assets/photos/gallery/mobile-cover-sm.webp",
+        "w": 480
+      }
+    },
+    {
+      "src": "assets/photos/gallery/dream-catchers.webp",
+      "w": 900,
+      "h": 475,
+      "alt": "Two rows of colourful tree-of-life dream catchers with feathers",
+      "small": {
+        "src": "assets/photos/gallery/dream-catchers-sm.webp",
+        "w": 480
+      }
+    },
+    {
+      "src": "assets/photos/gallery/wall-hanging-layered.webp",
+      "w": 739,
+      "h": 880,
+      "alt": "Wall hanging on a branch with layered rainbow tassels and pom-poms",
+      "small": {
+        "src": "assets/photos/gallery/wall-hanging-layered-sm.webp",
+        "w": 480
+      }
+    },
+    {
+      "src": "assets/photos/gallery/goggles-kundan.webp",
+      "w": 416,
+      "h": 900,
+      "alt": "Pink sunglasses decorated with kundan stones and crystals"
+    },
+    {
+      "src": "assets/photos/gallery/keychains-evil-eye.webp",
+      "w": 510,
+      "h": 510,
+      "alt": "Keychains with blue evil-eye beads and silver charms"
+    },
+    {
+      "src": "assets/photos/gallery/wall-hanging-branch.webp",
+      "w": 900,
+      "h": 416,
+      "alt": "Wall hanging on a wooden branch with colourful wool tassels, pom-poms and wooden beads",
+      "small": {
+        "src": "assets/photos/gallery/wall-hanging-branch-sm.webp",
+        "w": 480
+      }
+    },
+    {
+      "src": "assets/photos/gallery/mobile-cover-black.webp",
+      "w": 416,
+      "h": 900,
+      "alt": "Mobile cover decorated with silver charms, crystals and bells, on black cloth"
+    },
+    {
+      "src": "assets/photos/gallery/goggles-pearl.webp",
+      "w": 416,
+      "h": 900,
+      "alt": "Sunglasses decorated with pearls and crystals"
+    },
+    {
+      "src": "assets/photos/gallery/custom-gift.webp",
+      "w": 510,
+      "h": 510,
+      "alt": "White macramé phone sling with silver charms"
+    },
+    {
+      "src": "assets/photos/gallery/mobile-cover-hand.webp",
+      "w": 416,
+      "h": 900,
+      "alt": "Hand holding a mobile cover decorated with silver charms and a bell charm"
+    },
+    {
+      "src": "assets/photos/gallery/goggles-pearl-hand.webp",
+      "w": 416,
+      "h": 900,
+      "alt": "Sunglasses with pearl and crystal frames, held in hand"
+    }
+  ],
+  "about": {
+    "photo": {
+      "src": "assets/photos/dreamcatcher-flower.webp",
+      "w": 640,
+      "h": 640,
+      "alt": "A mint green dream catcher with a silver flower medallion, held in Megha's hand",
+      "small": {
+        "src": "assets/photos/dreamcatcher-flower-sm.webp",
+        "w": 480
+      },
+      "caption": "made by hand, with love"
+    },
+    "paragraphs": [
+      "I am an artist from Ahmedabad and I have been making handicrafts since 2020. Every piece at Order Your Handicraft is made at my worktable: threads, beads, feathers and a lot of patience. No factory and no mass production. Just handwork, made for your home and the people you love.",
+      "I care most about the finishing: neat knots, even tassels, carefully placed beads and clean edges. I would rather take a little more time than send out a piece I am not proud of. Your colours, names, sizes and occasion are all welcome, and I share the design and price before I start."
+    ],
+    "values": [
+      {
+        "title": "Truly handmade",
+        "text": "Made piece by piece"
+      },
+      {
+        "title": "Made for you",
+        "text": "Your colours, names and sizes"
+      },
+      {
+        "title": "Lovely to gift",
+        "text": "For birthdays, festivals and more"
+      }
+    ],
+    "bio": "Megha Gohil is an Ahmedabad-based handicraft artist, making handmade crafts since 2020, known for creative designs and careful, neat finishing.",
+    "knowsAbout": [
+      "Handmade dream catchers",
+      "Lippan art",
+      "Macramé",
+      "Photo embroidery",
+      "Glass art",
+      "Handmade gifts"
+    ]
+  },
+  "steps": [
+    {
+      "title": "Message on WhatsApp",
+      "text": "Send your idea, a photo, colours or the occasion."
+    },
+    {
+      "title": "Confirm the design",
+      "text": "Megha shares the design, price and time needed."
+    },
+    {
+      "title": "Made by hand",
+      "text": "Your piece is carefully handmade for you."
+    },
+    {
+      "title": "Yours to keep",
+      "text": "Collect it or arrange delivery with Megha."
+    }
+  ],
+  "faq": [
+    {
+      "q": "How do I order from Order Your Handicraft?",
+      "a": "Send a message on WhatsApp to +91 97376 52115 with what you would like, such as a photo, colours, size or occasion. Megha will share the design, price and time needed."
+    },
+    {
+      "q": "Who is Megha Gohil?",
+      "a": "Megha Gohil is an Ahmedabad-based handicraft artist and the founder of Order Your Handicraft. She has been making handmade crafts since 2020, including dream catchers, Lippan art, macramé, photo embroidery and customised gifts, and is known for creative designs and careful, neat finishing."
+    },
+    {
+      "q": "Do you make custom and personalised pieces?",
+      "a": "Yes. Every piece is made to order, so colours, sizes, names and themes can be personalised."
+    },
+    {
+      "q": "Can I order a handmade gift for someone?",
+      "a": "Yes. Dream catchers, keychains, decorated mobile covers and goggles, photo embroidery and customised gifts make thoughtful presents for birthdays, festivals and special days."
+    },
+    {
+      "q": "Where is Order Your Handicraft located?",
+      "a": "Order Your Handicraft is in Ahmedabad, Gujarat, India. You can find it on Google Maps under Order Your Handicraft."
+    },
+    {
+      "q": "How much do the handmade pieces cost?",
+      "a": "Prices depend on the size, design and quantity. Send your idea on WhatsApp to get a price."
+    }
+  ],
+  "footer": {
+    "thanks": "Thank You!",
+    "sub": "Appreciating your visit",
+    "copy": "All pieces handmade."
+  },
+  "whatsapp": {
+    "general": "Hello Megha, I came across your handicrafts and would love to see more designs. Thank you.",
+    "item": "Hello Megha, I am interested in your *{item}*. Could you please share the designs, prices and time needed? Thank you.",
+    "orderGreeting": "Hello Megha,",
+    "orderIntro": "I would like to place a custom order.",
+    "orderOutro": "Please let me know the price and timeline.",
+    "orderThanks": "Thank you.",
+    "bubble": "Hello! Looking for something handmade? *Chat with Megha*",
+    "askButton": "Ask on WhatsApp"
+  },
+  "seo": {
+    "title": "",
+    "description": "",
+    "shareTitle": "",
+    "shareDescription": "",
+    "businessDescription": "",
+    "keywords": [
+      "Order Your Handicraft",
+      "Megha Gohil",
+      "dream catcher Ahmedabad",
+      "macrame mobile bag",
+      "handmade keychains",
+      "evil eye keychain",
+      "toran",
+      "tassel wall hanging",
+      "Lippan art",
+      "Lippan art chakla",
+      "Lippan art Ahmedabad",
+      "glass art",
+      "glass painting",
+      "mobile cover decoration",
+      "decorated phone cover",
+      "goggles decoration",
+      "decorated sunglasses",
+      "photo embroidery",
+      "embroidery hoop photo",
+      "saree latkan",
+      "customised gifts Ahmedabad",
+      "handicraft Ahmedabad"
+    ],
+    "shareImage": {
+      "src": "assets/uploads/2026/link-preview-gohil-lg.jpg",
+      "w": 1200,
+      "h": 630,
+      "alt": "Order Your Handicraft: handmade glass art, dream catchers and gifts by Megha Gohil, Ahmedabad"
+    },
+    "card": {
+      "style": "card",
+      "script": "Good things are handmade",
+      "strip": [
+        "Dream catchers",
+        "Keychains",
+        "Mobile covers"
+      ],
+      "tagline": "Handmade in Ahmedabad · Order on WhatsApp",
+      "photos": [
+        {
+          "src": "assets/photos/glass-urli.webp",
+          "caption": "Glass art"
+        },
+        {
+          "src": "assets/photos/gallery/dreamcatcher-wicker-rose.webp",
+          "caption": "Wall hanging"
+        }
+      ],
+      "photo": {
+        "src": "",
+        "x": 0,
+        "y": 0,
+        "zoom": 1,
+        "showName": true
+      }
+    },
+    "googleVerification": "",
+    "bingVerification": ""
+  }
+}

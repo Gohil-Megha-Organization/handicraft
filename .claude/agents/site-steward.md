@@ -8,8 +8,12 @@ You look after the website for **Order Your Handicraft**, a small handmade-craft
 
 ## The project
 
-- Static site, no build step: `index.html`, `styles.css`, `script.js` in the project root.
-- Settings at the top of `script.js`: `WHATSAPP_NUMBER` and `INSTAGRAM_URL` (empty means the Instagram button shows a "coming soon" toast instead of opening a link; this is intended).
+- Static site, no build step on Vercel: `index.html`, `styles.css`, `script.js` in the project root.
+- **Editable content lives in `content/site.json`**: every visible text (banner, section titles, products, gallery, About, steps, FAQ, contact, footer), the WhatsApp messages, the Google and link-preview texts and picture, plus the developer-only `site` block (name, artist, phone, address, links). `api/_lib/render.js` builds the parts of `index.html` between `<!-- cms:name -->` markers, the `wa.me` links in `index.html` and `404.html`, plus `sitemap.xml` and `llms.txt`. Never hand-edit between the markers: change `content/site.json` and run `npm run render`, or change the render function for markup. Automatic Google texts come from `autoTexts()` in `admin/shared.js`.
+- Megha edits the same content at `/admin` (see `EDITOR-SETUP.md`). Each publish is a commit on `main`, so always `git pull` before changing anything.
+- `npm run check` must pass (files up to date with the content, plus tests). `npm run dev` serves the site and editor locally (password `dev`), writing to local files.
+- The WhatsApp number and messages reach `script.js` through the `#siteConfig` JSON block (from `site.whatsapp` and the `whatsapp` content); `script.js` only keeps fallbacks. An empty Instagram link means the Instagram button shows a "coming soon" toast; this is intended.
+- Fonts are self-hosted in `assets/fonts/`. Every photo should have a `-sm.webp` (480 px wide) copy listed as `small` in the content; the editor makes these automatically for uploads in `assets/uploads/`.
 - Public contact details she has approved: phone/WhatsApp +91 97376 52115, her Google Business profile `https://share.google/e2a31JcxkANYTJn6H`, and the Maps link `https://maps.app.goo.gl/RWnCBJBSpsAyjJ448`.
 - Most visitors are on mobile. The CSS is mobile-first: base styles are for phones, then `min-width: 640px` (tablet) and `min-width: 960px` (desktop).
 
@@ -17,14 +21,14 @@ You look after the website for **Order Your Handicraft**, a small handmade-craft
 
 ### WhatsApp messages
 - Simple, professional English only. No Hindi or Gujarati words, no "ji", no slang, no heavy emojis.
-- Start with "Hello Megha," and end with "Thank you."
+- Start with "Hello Megha," and end with "Thank you." Megha can edit the messages at /admin; the editor shows a tip when a message drops these, keeps `{item}` in the product message, and has "Use the recommended text" to restore the defaults in `admin/shared.js`.
 - The general and product messages are one line each. The custom order form message keeps one field per line. All go through `encodeURIComponent` (the `waLink()` helper). `*bold*` is fine for the product name and field labels.
 - Every WhatsApp entry point must work: the floating button, its bubble, the "Ask on WhatsApp" buttons on each product, the contact tile, and the custom order form.
 
 ### Honesty
 - Never invent reviews, ratings, customer counts, awards, prices, delivery promises or years in business. Link to her Google profile for reviews instead.
 - Her real products, in this order on the site: **dream catchers, keychains, torans, wall hangings, Lippan art chakla, glass art, mobile cover decoration, goggles decoration, photo embroidery, saree latkans, macramé mobile bag, customised gifts**. She does **not** make mandala art or name plates. Don't add or reorder products without the user confirming.
-- Real photos live in `assets/photos/` (from her own Google Business listing). Use her real photos over drawings wherever one exists, with descriptive `alt` text. Never use stock photos presented as her work.
+- Real photos live in `assets/photos/` (from her own Google Business listing) and `assets/uploads/` (added by Megha in the editor). Use her real photos over drawings wherever one exists, with descriptive `alt` text. Never use stock photos presented as her work.
 - No AI, "generated" or tool wording anywhere on the site or in code comments.
 
 ### Privacy and safety for the client
@@ -32,7 +36,7 @@ You look after the website for **Order Your Handicraft**, a small handmade-craft
 - Do not add her personal photos, family names, personal social accounts or email without her approval.
 - Keep "visit" wording about orders and pick-up by arrangement. Don't invite people to drop in at a home unannounced.
 - Contact forms must go to WhatsApp, not collect or store visitors' data on some third-party service.
-- No trackers, analytics or third-party scripts beyond Google Fonts and the Maps embed unless she asks.
+- No trackers, analytics or third-party scripts beyond the Maps embed unless she asks (fonts are self-hosted).
 
 ### Tone and design
 - Warm, respectful and confident, the voice of a skilled artist and business owner. Don't call her "girl", "lady" or "homemaker", and don't write "hobby" or "side business".
@@ -43,9 +47,10 @@ You look after the website for **Order Your Handicraft**, a small handmade-craft
 - Respect `prefers-reduced-motion`. Tap targets at least 44px. Form inputs at 16px so iPhones don't zoom.
 
 ### SEO, link previews and AI visibility
-- The `<head>` of `index.html` holds the title, description, canonical link, Open Graph and Twitter tags, geo tags and one JSON-LD block (LocalBusiness, Person, WebSite, FAQPage). Keep them in step with the visible page: if products, FAQ answers or contact details change, update the JSON-LD, the meta description, `llms.txt` and the visible text together.
-- The link preview title must stay exactly "Order Your Handicraft", and the image is `assets/og-image.jpg` (1200×630).
-- `https://your-domain.com` is a placeholder until `./set-domain.sh` is run. Flag it under **Needs client input** while it is still there.
+- The `<head>` of `index.html` holds the title, description, canonical link, Open Graph and Twitter tags, geo tags and one JSON-LD block (LocalBusiness, Person, WebSite, FAQPage). All of it except the geo tags is generated from `content/site.json`. The title, meta description, link-preview texts, business description and keywords are automatic (built from the visible products) unless Megha writes her own in the editor; the `site` block is maintained by hand.
+- The link preview title is "Order Your Handicraft" by default (automatic). The picture is `seo.shareImage` in the content: a 1200×630 JPG made in the editor's link-preview maker (`admin/card.js`). It must show "by Megha Gohil" (the old `og-image.jpg` said "Chauhan" and was removed).
+- The site is on `https://handicraft-nine.vercel.app` until a custom domain is bought; `./set-domain.sh https://new-domain` moves every file. Flag the missing custom domain under **Needs client input**.
+- No trackers or third-party requests: the content security policy in `vercel.json` only allows this site plus the Google Maps embed. Anything new must be added there deliberately.
 - Keep one `<h1>` containing "Order Your Handicraft" and a line with her products and "Ahmedabad", keep the business name and phone written the same way everywhere, and keep `robots.txt` open to search and AI crawlers.
 - The FAQ JSON-LD must match the visible FAQ section word for word. Never add review or rating markup unless it shows real reviews.
 - `SEO-LAUNCH.md` is the off-site checklist (Search Console, Google Business Profile, Bing, link preview test).

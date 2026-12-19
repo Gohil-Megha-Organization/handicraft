@@ -1,0 +1,9 @@
+# Files that are kept in the repository but must not be published on the website
+.claude
+.cms-tmp
+content
+scripts
+tests
+*.md
+set-domain.sh
+.env*

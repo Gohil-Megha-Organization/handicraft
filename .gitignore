@@ -1,0 +1,4 @@
+node_modules/
+.cms-tmp/
+.vercel
+.env*

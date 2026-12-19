@@ -1,0 +1,14 @@
+{
+  "name": "order-your-handicraft",
+  "private": true,
+  "type": "module",
+  "description": "Website for Order Your Handicraft by Megha Gohil, with a small photo and content editor at /admin.",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "render": "node scripts/render.mjs",
+    "check": "node scripts/render.mjs --check && node --test tests/*.test.mjs"
+  }
+}

@@ -1,29 +1,8 @@
-# Search engines and AI assistants are welcome to read this site.
+# Search engines and AI assistants (Google, Bing, ChatGPT, Claude, Perplexity and others) are welcome to read this site.
+# Only the private website editor is kept out.
 User-agent: *
 Allow: /
-
-User-agent: GPTBot
-Allow: /
-
-User-agent: OAI-SearchBot
-Allow: /
-
-User-agent: ChatGPT-User
-Allow: /
-
-User-agent: ClaudeBot
-Allow: /
-
-User-agent: Claude-SearchBot
-Allow: /
-
-User-agent: PerplexityBot
-Allow: /
-
-User-agent: Google-Extended
-Allow: /
-
-User-agent: Applebot-Extended
-Allow: /
+Disallow: /admin
+Disallow: /api/
 
 Sitemap: https://handicraft-nine.vercel.app/sitemap.xml
