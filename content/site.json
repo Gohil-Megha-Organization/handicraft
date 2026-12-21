@@ -107,6 +107,17 @@
   },
   "products": [
     {
+      "name": "Keychains",
+      "label": "Keychain",
+      "description": "Mini dream catchers with tassels, evil-eye beads and silver charms. Lovely small gifts.",
+      "image": {
+        "src": "assets/photos/keychains-510.webp",
+        "w": 510,
+        "h": 510,
+        "alt": "Keychains with blue evil-eye beads and silver charms"
+      }
+    },
+    {
       "name": "Dream Catchers",
       "label": "Dream catcher",
       "description": "Beads, feathers and a tree of life, in every colour you can think of.",
@@ -119,17 +130,6 @@
           "src": "assets/photos/dream-catchers-sq-640-sm.webp",
           "w": 480
         }
-      }
-    },
-    {
-      "name": "Keychains",
-      "label": "Keychain",
-      "description": "Mini dream catchers with tassels, evil-eye beads and silver charms. Lovely small gifts.",
-      "image": {
-        "src": "assets/photos/keychains-510.webp",
-        "w": 510,
-        "h": 510,
-        "alt": "Keychains with blue evil-eye beads and silver charms"
       }
     },
     {
